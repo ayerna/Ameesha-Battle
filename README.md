@@ -17,6 +17,7 @@ npx serve .
 - **Vs Bot** — 4 difficulty levels with different accuracy and answer speed.
 - **Pass-and-Play 2P** — two players on one device with hidden locked answers.
 - **Async Challenge** — generate a shareable challenge code (seeded questions + target score) for a friend to beat.
+- **Online Battle** — live 2-player rooms with 6-character join codes, Google or guest sign-in, synced questions and combat, reconnect, rematch, and a persistent online leaderboard (Firebase Auth + Firestore).
 
 ## Combat
 
@@ -45,11 +46,15 @@ Both correct means both attack. Both wrong means nobody attacks. Wrong answers r
 
 Single self-contained HTML file: HTML, CSS, vanilla JavaScript, Canvas, Web Audio API, `localStorage`. No build step.
 
+## Firebase
+
+Live multiplayer uses the dedicated `amibattle-5dbfa` Firebase project.
+See [FIREBASE_SETUP.md](FIREBASE_SETUP.md) and publish
+[firestore.rules](firestore.rules) in the Firebase Console.
+
 ## Roadmap
 
-- Live online rooms with Firebase Auth and Firestore
 - Real Ameesha question set
-- Google sign-in and persistent global leaderboard
 - More arenas, fighters and special attacks
 
 ## License

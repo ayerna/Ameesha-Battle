@@ -214,6 +214,20 @@ table.board .rank{font-family:"Bungee","Arial Black",sans-serif;color:var(--yell
   background:#241856;border:1px solid var(--cyan);color:var(--ink);border-radius:999px;padding:12px 20px;
   font-weight:800;box-shadow:0 14px 34px rgba(0,0,0,.5);z-index:50;max-width:92vw;text-align:center}
 footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:30px}
+.seg.four-mode{grid-template-columns:repeat(4,1fr)}
+@media(max-width:560px){.seg.four-mode{grid-template-columns:repeat(2,1fr)}}
+.online-box{border:1px solid var(--cyan);background:rgba(34,211,238,.07);border-radius:14px;padding:14px;margin-top:14px}
+.auth-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--cyan);flex:none}
+.avatar-fallback{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--cyan));
+  display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.room-code{font-family:"Bungee","Arial Black",sans-serif;font-size:1.6rem;letter-spacing:.18em;color:var(--yellow)}
+.presence-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);
+  background:#0d0822;border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.presence-bar .spacer{flex:1}
+.dot-live{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);display:inline-block}
+.dot-off{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);display:inline-block}
+.auth-summary{display:flex;align-items:center;gap:10px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -242,10 +256,11 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:30px}
       </div>
 
       <label class="f">Mode</label>
-      <div class="seg" id="mode-seg" role="group" aria-label="Game mode">
+      <div class="seg four-mode" id="mode-seg" role="group" aria-label="Game mode">
         <button type="button" data-mode="bot" aria-pressed="true">VS BOT<small>Solo fight</small></button>
         <button type="button" data-mode="pass" aria-pressed="false">2 PLAYERS<small>Same device</small></button>
         <button type="button" data-mode="challenge" aria-pressed="false">CHALLENGE<small>Async code</small></button>
+        <button type="button" data-mode="online" aria-pressed="false">ONLINE<small>Live room</small></button>
       </div>
 
       <div id="difficulty-block">
@@ -266,6 +281,29 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:30px}
       </select>
       <div class="notice" id="demo-notice"><b>Demo questions are placeholders</b>, not real facts about Ameesha. Add the real ones in the Question Editor and they will be used in matches.</div>
 
+      <div id="online-block" class="online-box hidden">
+        <div class="auth-line" id="auth-line">
+          <span class="avatar-fallback" id="auth-avatar-fallback">?</span>
+          <img class="avatar hidden" id="auth-avatar" alt="">
+          <div style="flex:1;min-width:160px">
+            <b id="auth-name">Not signed in</b>
+            <div class="small muted" id="auth-status">Sign in to create or join a live battle room. Local modes keep working either way.</div>
+          </div>
+          <button class="btn small ghost hidden" id="btn-signout" type="button">Sign out</button>
+        </div>
+        <div class="row" id="auth-buttons" style="margin-top:12px">
+          <button class="btn cyan" id="btn-google" type="button">Sign in with Google</button>
+          <button class="btn" id="btn-guest" type="button">Continue as Guest</button>
+        </div>
+        <p class="small" id="auth-error" style="color:#ffb3ba;min-height:1.2em;margin:8px 0 0" aria-live="polite"></p>
+        <label class="f" for="join-code">Join a battle</label>
+        <div class="row">
+          <input type="text" id="join-code" placeholder="6-letter room code" maxlength="6" autocomplete="off"
+            style="flex:2;text-transform:uppercase;letter-spacing:.2em;font-weight:900" aria-label="Room code">
+          <button class="btn cyan" id="btn-join-room" type="button">Join Battle</button>
+        </div>
+        <p class="small muted" style="margin-bottom:0">Or tap <b>CREATE ONLINE BATTLE</b> below to get a room code to share. Both fighters answer the same question live, 5 seconds each.</p>
+      </div>
       <button class="btn primary big" id="btn-fight" type="button">FIGHT!</button>
       <p class="small muted" id="mode-hint" style="text-align:center;margin:10px 0 0"></p>
 
@@ -301,6 +339,7 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:30px}
       <div class="card">
         <h2 id="profile-title">Your profile</h2>
         <p class="sub" id="profile-sub">Saved on this device.</p>
+        <div class="auth-summary" id="auth-summary"><span class="small muted">Playing locally on this device.</span></div>
         <div class="statgrid" id="profile-stats"></div>
         <div class="titles" id="profile-titles"></div>
         <div class="row" style="margin-top:14px">
@@ -314,12 +353,12 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:30px}
       </div>
       <div class="card" style="margin-top:18px">
         <h2>Top fighters</h2>
-        <p class="sub">Friend-group leaderboard, stored on this device.</p>
+        <p class="sub">Local leaderboard on this device. The online leaderboard is on the Leaderboard screen.</p>
         <div id="mini-board"></div>
       </div>
     </div>
   </div>
-  <footer>Ameesha Battle — original fighters, synthesised sound, zero copyrighted assets. Profiles, questions and history live in this browser on this device.</footer>
+  <footer>Ameesha Battle — original fighters, synthesised sound, zero copyrighted assets. Local profiles, questions and history live in this browser; online rooms and the persistent leaderboard use the dedicated Ameesha Battle Firebase project.</footer>
 </section>
 
 <!-- ================= GAME ================= -->
@@ -328,6 +367,14 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:30px}
     <button class="btn small ghost" id="btn-quit" type="button">← Menu</button>
     <span class="mode-label" id="mode-label"></span>
     <button class="iconbtn" id="btn-sound-game" type="button" aria-label="Toggle sound">🔊</button>
+  </div>
+
+  <div class="presence-bar hidden" id="presence-bar">
+    <span class="small muted">ROOM</span><span class="room-code" id="presence-code">------</span>
+    <span id="presence-status" class="small muted"></span>
+    <span class="spacer"></span>
+    <button class="btn small cyan" id="btn-copy-invite" type="button">Copy invite</button>
+    <button class="btn small danger hidden" id="btn-forfeit" type="button">Claim forfeit win</button>
   </div>
 
   <div class="hp-row">
@@ -378,7 +425,15 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:30px}
     <button class="btn small ghost" data-back type="button">← Menu</button>
     <h2>Leaderboard</h2>
   </div>
+  <div class="card" style="margin-bottom:18px">
+    <h2>Online leaderboard</h2>
+    <p class="sub" id="online-board-status">Sign in (Online mode) to see the persistent top 10.</p>
+    <div class="board-scroll"><table class="board" id="online-board-table"></table></div>
+    <button class="btn small" id="btn-refresh-online-board" type="button" style="margin-top:10px">Refresh online board</button>
+  </div>
   <div class="card">
+    <h2>Local leaderboard</h2>
+    <p class="sub">Fighters and stats stored on this device.</p>
     <div class="row">
       <div>
         <label class="f" for="board-filter" style="margin-top:0">Show</label>
@@ -392,7 +447,7 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:30px}
   </div>
   <div class="card" style="margin-top:18px">
     <h2>Friend groups</h2>
-    <p class="sub">Create a group, share its code with friends, and filter the leaderboard by group. Groups are stored locally on this device — each device keeps its own copy.</p>
+    <p class="sub">Create a group, share its code with friends, and filter the local leaderboard by group. Signed-in groups also sync to the online <b>ameeshaGroups</b> collection; signed out, groups stay local on this device.</p>
     <div class="row">
       <input type="text" id="group-name" placeholder="Group name, e.g. SRM CHAOS" maxlength="24">
       <button class="btn primary" id="btn-create-group" type="button">Create group</button>
@@ -1007,16 +1062,19 @@ function syncModeUI(){
   document.querySelectorAll("#diff-seg button").forEach(function(b){
     b.setAttribute("aria-pressed", b.dataset.diff===ui.diff ? "true":"false");
   });
-  $("difficulty-block").classList.toggle("hidden", ui.mode==="pass");
+  $("difficulty-block").classList.toggle("hidden", ui.mode==="pass" || ui.mode==="online");
   $("challenge-block").classList.toggle("hidden", ui.mode!=="challenge");
+  $("online-block").classList.toggle("hidden", ui.mode!=="online");
   $("name-p2").disabled = ui.mode!=="pass";
   $("name-p2").placeholder = ui.mode==="pass" ? "Player 2" : "Bot rival";
   $("btn-fight").textContent =
     ui.mode==="pass" ? "START 2P BATTLE" :
-    ui.mode==="challenge" ? "CREATE CHALLENGE" : "FIGHT!";
+    ui.mode==="challenge" ? "CREATE CHALLENGE" :
+    ui.mode==="online" ? "CREATE ONLINE BATTLE" : "FIGHT!";
   $("mode-hint").textContent =
     ui.mode==="bot" ? "You vs the bot. Same question, 5 seconds, speed = damage." :
     ui.mode==="pass" ? "Two players, one device. Answers lock in secretly, then both fighters strike." :
+    ui.mode==="online" ? "Live 1v1 room: create a battle and share the 6-letter code, or join a friend's room above." :
     "Play a seeded bot match and get a challenge code with your score for a friend to beat.";
 }
 
@@ -1268,7 +1326,7 @@ function revealOptions(q, answers){
     if(ans.choice !== q.correctAnswer) b.classList.add("wrong");
     var chip = document.createElement("span");
     chip.className = "pick" + (pi===1 ? " p2" : "");
-    chip.textContent = match.mode==="pass" ? "P"+(pi+1) : (pi===0 ? "YOU" : "BOT");
+    chip.textContent = (match.mode==="pass" || match.mode==="online") ? "P"+(pi+1) : (pi===0 ? "YOU" : "BOT");
     b.appendChild(chip);
   });
 }
@@ -1529,10 +1587,14 @@ function renderGameOver(winnerIdx, info){
       startMatch({ mode:"challenge-create" });
     } else startMatch({ mode:match.mode });
   });
-  $("btn-go-board").addEventListener("click", function(){ quitToMenu(); renderBoard(); showView("view-board"); });
+  $("btn-go-board").addEventListener("click", function(){
+    quitToMenu(); renderBoard(); showView("view-board");
+    if(window.ABOnline) ABOnline.refreshLeaderboard();
+  });
   $("btn-go-menu").addEventListener("click", function(){ quitToMenu(); });
 }
 function quitToMenu(){
+  if(window.ABOnline) ABOnline.leaveRoom(false);
   matchToken++; currentAsk = null; stopArena(); hideOverlay();
   renderMenu(); showView("view-menu");
 }
@@ -1608,7 +1670,7 @@ function makeGroupCode(name){
 
 /* ================= History ================= */
 function renderHistory(){
-  var modeLabel = { bot:"Vs Bot", pass:"Pass-and-play",
+  var modeLabel = { bot:"Vs Bot", pass:"Pass-and-play", online:"Online battle",
     "challenge-create":"Challenge run", "challenge-join":"Challenge accepted" };
   $("history-list").innerHTML = matchHistory.length ? matchHistory.map(function(h){
     var when = new Date(h.at).toLocaleString([], { dateStyle:"medium", timeStyle:"short" });
@@ -1616,7 +1678,7 @@ function renderHistory(){
     return '<div class="hist-item"><div style="flex:1;min-width:220px">'+
       '<b>'+esc(h.p1)+'</b> vs <b>'+esc(h.p2)+'</b> — '+result+
       '<div class="small muted">'+esc(modeLabel[h.mode]||h.mode)+
-      (h.mode!=="pass" ? " · "+esc(CONFIG.bot[h.diff]?CONFIG.bot[h.diff].label:h.diff) : "")+
+      (CONFIG.bot[h.diff] ? " · "+esc(CONFIG.bot[h.diff].label) : "")+
       ' · '+esc(when)+'</div></div>'+
       '<span class="pill">HP '+h.hp[0]+'–'+h.hp[1]+'</span>'+
       '<span class="pill">DMG '+h.damage[0]+'–'+h.damage[1]+'</span>'+
@@ -1738,7 +1800,7 @@ function init(){
     if(settings.names.p1) $("name-p1").value = settings.names.p1;
     if(settings.names.p2) $("name-p2").value = settings.names.p2;
   }
-  if(settings.mode) ui.mode = settings.mode;
+  if(settings.mode && ["bot","pass","challenge","online"].indexOf(settings.mode)>=0) ui.mode = settings.mode;
   if(settings.diff && CONFIG.bot[settings.diff]) ui.diff = settings.diff;
   if(settings.qset) $("qset").value = settings.qset;
   syncSoundButtons();
@@ -1751,7 +1813,11 @@ function init(){
     b.addEventListener("click", function(){ ui.diff = b.dataset.diff; SFX.click(); syncModeUI(); });
   });
   $("name-p1").addEventListener("input", renderMenu);
-  $("btn-fight").addEventListener("click", function(){ ac(); SFX.fight(); startMatch(); });
+  $("btn-fight").addEventListener("click", function(){
+    ac();
+    if(ui.mode==="online"){ if(window.ABOnline) ABOnline.createBattle(); return; }
+    SFX.fight(); startMatch();
+  });
   $("btn-join-challenge").addEventListener("click", function(){
     var payload = decodeChallenge($("challenge-code").value);
     if(!payload){ toast("That challenge code doesn't look right. Paste the full AB1.… code."); return; }
@@ -1763,7 +1829,10 @@ function init(){
   $("btn-quit").addEventListener("click", quitToMenu);
   $("btn-sound").addEventListener("click", toggleSound);
   $("btn-sound-game").addEventListener("click", toggleSound);
-  $("btn-board").addEventListener("click", function(){ renderBoard(); showView("view-board"); });
+  $("btn-board").addEventListener("click", function(){
+    renderBoard(); showView("view-board");
+    if(window.ABOnline) ABOnline.refreshLeaderboard();
+  });
   $("btn-history").addEventListener("click", function(){ renderHistory(); showView("view-history"); });
   $("btn-editor").addEventListener("click", function(){ renderEditor(); showView("view-editor"); });
   document.querySelectorAll("[data-back]").forEach(function(b){
@@ -1778,6 +1847,7 @@ function init(){
     groups.push(g); saveAll(); $("group-name").value = "";
     renderBoard();
     toast("Group created! Share code " + g.code + " with friends.");
+    if(window.ABOnline) ABOnline.syncGroupCreate(g);
   });
   $("btn-join-group").addEventListener("click", function(){
     var code = $("group-code").value.trim().toUpperCase();
@@ -1791,6 +1861,7 @@ function init(){
     } else toast("Joined " + g.name + "!");
     if(g.members.indexOf(playerKey(me))<0) g.members.push(playerKey(me));
     saveAll(); $("group-code").value = ""; renderBoard();
+    if(window.ABOnline) ABOnline.syncGroupJoin(g);
   });
   document.querySelectorAll("#q-correct button").forEach(function(b){
     b.addEventListener("click", function(){ setEditorCorrect(Number(b.dataset.i)); });
@@ -1828,6 +1899,989 @@ function init(){
   });
 }
 init();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* ================= Online multiplayer (Firebase) =================
+   Dedicated Ameesha Battle project (amibattle-5dbfa). The web apiKey is a
+   public project identifier; security comes from Firestore rules:
+   ameeshaPlayers/{uid}, ameeshaRooms/{code} (players array, max 2),
+   ameeshaMatches/{matchId} (create-only), ameeshaGroups/{groupId}.
+   Loaded via the Firebase compat CDN builds so this page stays a classic
+   script (no modules). If Firebase is unreachable or Auth providers are
+   not enabled yet, every local mode keeps working. */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAzkBrBTtKXfMtSVvAPvwYkuL5Z-YmcnRs",
+  authDomain: "amibattle-5dbfa.firebaseapp.com",
+  projectId: "amibattle-5dbfa",
+  storageBucket: "amibattle-5dbfa.firebasestorage.app",
+  messagingSenderId: "702011286128",
+  appId: "1:702011286128:web:151c1fb08c201fa3f40ab5",
+  measurementId: "G-VN8GKTMF3Q"
+};
+var fbAuth = null, fbDb = null, fbUser = null, fbReady = false;
+var online = {
+  code: null, room: null, unsub: null, myIdx: -1,
+  heartbeatTimer: null, presenceTimer: null, questionTimer: null,
+  phaseKey: "", hostActionKey: "", resolvingKey: "", recordedMatchId: "",
+  pendingRoom: null, busy: false, questionStartedLocal: 0, answeredRound: -1
+};
+
+function fbErrorText(err, what){
+  var code = (err && err.code) || "";
+  if(code === "auth/operation-not-allowed")
+    return "That sign-in method is not enabled yet in Firebase Console (Authentication > Sign-in method). Local modes still work.";
+  if(code === "auth/unauthorized-domain")
+    return "This domain is not in Firebase Authentication > Settings > Authorized domains yet. Add it there, then try again. Local modes still work.";
+  if(code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request")
+    return "Sign-in popup was closed before finishing.";
+  if(code === "auth/network-request-failed")
+    return "Network error reaching Firebase. Check your connection; local modes still work.";
+  if(code === "permission-denied" || code === "firestore/permission-denied")
+    return "Firestore denied that (" + what + "). The ameesha-battle firestore.rules may not be published yet, or Firestore may not be created. Local modes still work.";
+  if(code === "unavailable" || code === "firestore/unavailable")
+    return "Firestore is unreachable right now. Local modes still work.";
+  return "Firebase error during " + what + (code ? " (" + code + ")" : "") + ". Local modes still work.";
+}
+function setAuthError(msg){ $("auth-error").textContent = msg || ""; }
+function myDisplayName(){
+  if(fbUser && fbUser.displayName) return fbUser.displayName.slice(0, 16);
+  return currentP1Name();
+}
+function myAvatar(){
+  var u = (fbUser && fbUser.photoURL) || "";
+  return /^https:\/\//.test(u) ? u : "";
+}
+function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+function numPair(arr, fallback){
+  arr = Array.isArray(arr) ? arr : [];
+  return [0,1].map(function(i){ return arr[i] == null ? fallback : num(arr[i]); });
+}
+function tsMillis(v){
+  if(!v) return 0;
+  if(typeof v === "number") return v;
+  if(v.toMillis) return v.toMillis();
+  if(v.seconds) return v.seconds * 1000;
+  return 0;
+}
+function serverTs(){ return firebase.firestore.FieldValue.serverTimestamp(); }
+
+function renderAuthUI(){
+  var nameEl = $("auth-name"), statusEl = $("auth-status");
+  var img = $("auth-avatar"), fb = $("auth-avatar-fallback");
+  if(fbUser){
+    var name = myDisplayName();
+    nameEl.textContent = name + (fbUser.isAnonymous ? " (guest)" : "");
+    statusEl.textContent = "Signed in — create a battle or join with a room code.";
+    if(myAvatar()){ img.src = myAvatar(); img.classList.remove("hidden"); fb.classList.add("hidden"); }
+    else { img.classList.add("hidden"); fb.classList.remove("hidden"); fb.textContent = name.charAt(0).toUpperCase() || "?"; }
+    $("auth-buttons").classList.add("hidden");
+    $("btn-signout").classList.remove("hidden");
+    $("auth-summary").innerHTML =
+      (myAvatar() ? '<img class="avatar" src="' + esc(myAvatar()) + '" alt="">' : "") +
+      '<span class="small"><b>' + esc(name) + '</b> <span class="muted">· signed in for online battles</span></span>';
+  } else {
+    nameEl.textContent = "Not signed in";
+    statusEl.textContent = fbReady
+      ? "Sign in to create or join a live battle room. Local modes keep working either way."
+      : "Online service could not load. Local modes keep working.";
+    img.classList.add("hidden"); fb.classList.remove("hidden"); fb.textContent = "?";
+    $("auth-buttons").classList.remove("hidden");
+    $("btn-signout").classList.add("hidden");
+    $("auth-summary").innerHTML = '<span class="small muted">Playing locally on this device. Choose Online mode to sign in.</span>';
+  }
+}
+
+function ensurePlayerProfile(){
+  if(!fbUser || !fbDb) return Promise.resolve();
+  var ref = fbDb.collection("ameeshaPlayers").doc(fbUser.uid);
+  return ref.get().then(function(snap){
+    if(snap.exists){
+      return ref.set({ uid: fbUser.uid, name: myDisplayName(), avatar: myAvatar(),
+        updatedAt: serverTs() }, { merge: true });
+    }
+    return ref.set({ uid: fbUser.uid, name: myDisplayName(), avatar: myAvatar(),
+      points: 0, wins: 0, losses: 0, draws: 0, gamesPlayed: 0,
+      totalDamage: 0, totalCorrect: 0, totalQuestions: 0, highestCombo: 0,
+      currentWinStreak: 0, bestWinStreak: 0, lastRecordedMatchId: "",
+      createdAt: serverTs(), updatedAt: serverTs() });
+  }).catch(function(err){ setAuthError(fbErrorText(err, "saving your player profile")); });
+}
+
+function requireAuth(action){
+  if(!fbReady || !fbDb){
+    setAuthError("Online service could not load (Firebase CDN unreachable). Local modes still work.");
+    toast("Online unavailable right now — local modes still work.");
+    return false;
+  }
+  if(!fbUser){
+    setAuthError("Sign in with Google or continue as guest first, then " + action + ".");
+    toast("Sign in first to play online.");
+    return false;
+  }
+  return true;
+}
+
+/* ---------- Room creation / joining ---------- */
+var ROOM_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
+function makeRoomCode(){
+  var out = "";
+  for(var i = 0; i < 6; i++) out += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
+  return out;
+}
+function freshMatchFields(seed, questions, matchNumber, code){
+  return {
+    seed: seed, matchNumber: matchNumber,
+    matchId: code + "-" + matchNumber + "-" + seed,
+    questionIds: questions.map(function(q){ return q.id; }),
+    questions: questions,
+    round: 0, roundsPlayed: 0, answers: {}, events: [],
+    hp: [CONFIG.startHP, CONFIG.startHP], streaks: [0, 0],
+    bestStreaks: [0, 0], correct: [0, 0], wrong: [0, 0],
+    fast: [0, 0], damageDealt: [0, 0],
+    winner: null, winnerIdx: null, forfeit: false, lastResults: null,
+    questionStartedAt: 0, countdownStartedAt: 0
+  };
+}
+function buildOnlineQuestions(seed){
+  var rng = mulberry32(seed);
+  var built = buildPool($("qset").value);
+  if(built.note) toast(built.note);
+  return pickQuestions(built.pool, rng, CONFIG.maxQuestions)
+    .map(function(q){ return prepareQuestion(q, rng); });
+}
+function createBattle(){
+  if(online.busy || !requireAuth("create a battle")) return;
+  online.busy = true; setAuthError("");
+  $("btn-fight").disabled = true;
+  var seed = Math.floor(Math.random() * 1e9);
+  var questions = buildOnlineQuestions(seed);
+  var attempt = function(tries){
+    var code = makeRoomCode();
+    var ref = fbDb.collection("ameeshaRooms").doc(code);
+    return ref.get().then(function(snap){
+      if(snap.exists){
+        if(tries < 8) return attempt(tries + 1);
+        throw new Error("Could not find a free room code. Try again.");
+      }
+      var fields = freshMatchFields(seed, questions, 1, code);
+      fields.code = code;
+      fields.hostUid = fbUser.uid;
+      fields.status = "lobby";
+      fields.players = [{ uid: fbUser.uid, name: myDisplayName(), avatar: myAvatar() }];
+      fields.heartbeats = {};
+      fields.heartbeats[fbUser.uid] = Date.now();
+      fields.createdAt = serverTs();
+      fields.updatedAt = serverTs();
+      return ref.set(fields).then(function(){ return code; });
+    });
+  };
+  attempt(0).then(function(code){
+    online.busy = false; $("btn-fight").disabled = false;
+    subscribeRoom(code);
+    toast("Room " + code + " created — share the code with your friend!");
+  }).catch(function(err){
+    online.busy = false; $("btn-fight").disabled = false;
+    setAuthError(fbErrorText(err, "creating the room"));
+  });
+}
+function joinBattle(rawCode){
+  var code = String(rawCode || "").trim().toUpperCase();
+  if(code.length !== 6 || /[^A-Z0-9]/.test(code)){
+    setAuthError("Enter the 6-character room code your friend shared.");
+    toast("Room codes are 6 characters.");
+    return;
+  }
+  if(online.busy || !requireAuth("join a battle")) return;
+  online.busy = true; setAuthError("");
+  $("btn-join-room").disabled = true;
+  var ref = fbDb.collection("ameeshaRooms").doc(code);
+  var me = { uid: fbUser.uid, name: myDisplayName(), avatar: myAvatar() };
+  fbDb.runTransaction(function(tx){
+    return tx.get(ref).then(function(snap){
+      if(!snap.exists) throw { code: "room-not-found" };
+      var room = snap.data();
+      var players = room.players || [];
+      var already = players.some(function(p){ return p.uid === fbUser.uid; });
+      if(already){
+        var hb = {}; hb["heartbeats." + fbUser.uid] = Date.now();
+        hb.updatedAt = serverTs();
+        tx.update(ref, hb);
+        return;
+      }
+      if(players.length >= 2) throw { code: "room-full" };
+      var upd = { players: players.concat([me]), updatedAt: serverTs() };
+      upd["heartbeats." + fbUser.uid] = Date.now();
+      tx.update(ref, upd);
+    });
+  }).then(function(){
+    online.busy = false; $("btn-join-room").disabled = false;
+    subscribeRoom(code);
+    toast("Joined room " + code + "!");
+  }).catch(function(err){
+    online.busy = false; $("btn-join-room").disabled = false;
+    if(err && err.code === "room-not-found") setAuthError("No room with code " + code + ". Check the code and try again.");
+    else if(err && err.code === "room-full") setAuthError("Room " + code + " is full — two fighters are already in it.");
+    else setAuthError(fbErrorText(err, "joining the room"));
+  });
+}
+
+/* ---------- Room subscription & rendering ---------- */
+function subscribeRoom(code){
+  leaveRoom(false); // clear any previous room first
+  online.code = code; online.phaseKey = ""; online.hostActionKey = "";
+  online.resolvingKey = ""; online.answeredRound = -1;
+  $("presence-bar").classList.remove("hidden");
+  $("presence-code").textContent = code;
+  showView("view-game");
+  startArena();
+  var ref = fbDb.collection("ameeshaRooms").doc(code);
+  online.unsub = ref.onSnapshot(function(snap){
+    if(!snap.exists){
+      toast("That room was closed by the host.");
+      quitToMenu();
+      return;
+    }
+    online.room = snap.data();
+    renderRoom();
+  }, function(err){
+    setAuthError(fbErrorText(err, "listening to the room"));
+    toast("Lost connection to the room. Local modes still work.");
+  });
+  online.heartbeatTimer = setInterval(sendHeartbeat, 5000);
+  online.presenceTimer = setInterval(renderPresence, 1000);
+  sendHeartbeat();
+}
+function sendHeartbeat(){
+  if(!online.code || !fbUser || !fbDb) return;
+  var upd = { updatedAt: serverTs() };
+  upd["heartbeats." + fbUser.uid] = serverTs();
+  fbDb.collection("ameeshaRooms").doc(online.code).update(upd).catch(function(){});
+}
+function leaveRoom(keepView){
+  var room = online.room, code = online.code;
+  if(online.unsub){ online.unsub(); online.unsub = null; }
+  [online.heartbeatTimer, online.presenceTimer, online.questionTimer].forEach(function(t){
+    if(t) clearInterval(t);
+  });
+  online.heartbeatTimer = online.presenceTimer = online.questionTimer = null;
+  online.code = null; online.room = null; online.myIdx = -1; online.phaseKey = "";
+  $("presence-bar").classList.add("hidden");
+  // Tidy up only while still in the lobby; mid-match, leaving stops the
+  // heartbeat and the opponent can claim a forfeit after 30s.
+  if(code && room && fbUser && fbDb && room.status === "lobby" && !keepView){
+    var ref = fbDb.collection("ameeshaRooms").doc(code);
+    if(room.hostUid === fbUser.uid && (room.players || []).length <= 1){
+      ref.delete().catch(function(){});
+    } else if(room.hostUid !== fbUser.uid){
+      var rest = (room.players || []).filter(function(p){ return p.uid !== fbUser.uid; });
+      ref.update({ players: rest, updatedAt: serverTs() }).catch(function(){});
+    }
+  }
+}
+function opponentIdx(){ return online.myIdx === 0 ? 1 : 0; }
+function renderPresence(){
+  var room = online.room;
+  if(!room || !fbUser) return;
+  var el = $("presence-status"), forfeitBtn = $("btn-forfeit");
+  if((room.players || []).length < 2){
+    el.innerHTML = "Waiting for your opponent to join…";
+    forfeitBtn.classList.add("hidden");
+    return;
+  }
+  var opp = room.players[opponentIdx()];
+  var hb = tsMillis((room.heartbeats || {})[opp.uid]);
+  var age = hb ? Date.now() - hb : 999999;
+  if(room.status === "gameover"){
+    el.innerHTML = "Match over.";
+    forfeitBtn.classList.add("hidden");
+  } else if(age > 30000){
+    el.innerHTML = '<span class="dot-off"></span> ' + esc(opp.name) + " disconnected (" +
+      Math.floor(age / 1000) + "s). You can claim the win.";
+    forfeitBtn.classList.remove("hidden");
+  } else if(age > 12000){
+    el.innerHTML = '<span class="dot-off"></span> ' + esc(opp.name) + " may have disconnected…";
+    forfeitBtn.classList.add("hidden");
+  } else {
+    el.innerHTML = '<span class="dot-live"></span> ' + esc(opp.name) + " is connected.";
+    forfeitBtn.classList.add("hidden");
+  }
+}
+function syncSyntheticMatch(room){
+  var players = room.players || [];
+  online.myIdx = players.findIndex(function(p){ return p.uid === fbUser.uid; });
+  var names = [players[0] ? players[0].name : "Host",
+               players[1] ? players[1].name : "Waiting…"];
+  match = {
+    id: room.matchId || online.code, token: matchToken, mode: "online",
+    diff: "online", seed: room.seed || 0,
+    questions: room.questions || [], qIndex: num(room.round),
+    startedAt: tsMillis(room.createdAt) || Date.now(),
+    roundsPlayed: num(room.roundsPlayed), over: room.status === "gameover",
+    players: [0, 1].map(function(i){
+      var hp = numPair(room.hp, CONFIG.startHP);
+      var correct = numPair(room.correct, 0), wrong = numPair(room.wrong, 0);
+      return { name: names[i], isBot: i !== online.myIdx,
+        hp: Math.max(0, Math.min(CONFIG.startHP, hp[i])),
+        streak: numPair(room.streaks, 0)[i],
+        bestStreak: numPair(room.bestStreaks, 0)[i],
+        correct: correct[i], wrong: wrong[i],
+        fast: numPair(room.fast, 0)[i],
+        damageDealt: numPair(room.damageDealt, 0)[i],
+        answerMsTotal: 0, answered: correct[i] + wrong[i] };
+    })
+  };
+  $("hp-name-p1").textContent = names[0];
+  $("hp-name-p2").textContent = names[1];
+  $("mode-label").textContent = "Online · Room " + online.code +
+    (online.myIdx >= 0 ? " · You are P" + (online.myIdx + 1) : "");
+  updateHUD();
+}
+function renderRoom(){
+  var room = online.room;
+  if(!room || !fbUser) return;
+  syncSyntheticMatch(room);
+  renderPresence();
+  var status = room.status;
+  var key = room.matchId + "|" + status + "|" + (room.round || 0) + "|" + (room.players || []).length;
+  var isHost = room.hostUid === fbUser.uid;
+
+  if(status === "lobby"){
+    if(online.phaseKey !== key){
+      online.phaseKey = key;
+      $("gameover").classList.add("hidden");
+      $("qcard").classList.remove("hidden");
+      $("question-text").textContent = (room.players || []).length < 2
+        ? "Waiting for your opponent… Share room code " + online.code + " with a friend."
+        : "Opponent joined! Starting…";
+      $("options").innerHTML = "";
+      $("turn-pill").textContent = "Lobby";
+      $("cat-pill").textContent = "Online";
+      $("diff-pill").textContent = "Live";
+      $("demo-pill").classList.add("hidden");
+      $("result-banner").innerHTML = "";
+      setTimerUI(CONFIG.questionMs);
+      showOverlay(online.code, "Share this room code with your friend. The battle starts when they join.");
+    }
+    if(isHost && (room.players || []).length === 2) hostAdvance("ready", room);
+    return;
+  }
+  if(status === "ready"){
+    if(online.phaseKey !== key){
+      online.phaseKey = key;
+      showOverlay("READY?", room.players[opponentIdx()].name + " joined. Get ready!");
+      SFX.beep();
+    }
+    if(isHost) hostAdvanceDelayed("countdown", room, 900);
+    return;
+  }
+  if(status === "countdown"){
+    if(online.phaseKey !== key){
+      online.phaseKey = key;
+      $("gameover").classList.add("hidden");
+      $("qcard").classList.remove("hidden");
+      fighters[0].state = "idle"; fighters[1].state = "idle";
+      particles = []; floaters = [];
+      runOnlineCountdown(room.matchId);
+    }
+    if(isHost) hostAdvanceDelayed("question", room, 2750);
+    return;
+  }
+  if(status === "question"){
+    var qKey = room.matchId + "|q|" + room.round;
+    if(online.phaseKey !== qKey){
+      online.phaseKey = qKey;
+      hideOverlay();
+      renderOnlineQuestion(room);
+    } else {
+      renderAnswerStatus(room);
+    }
+    if(isHost) maybeResolve(room);
+    return;
+  }
+  if(status === "resolve"){
+    var rKey = room.matchId + "|resolve|" + room.round;
+    if(online.phaseKey !== rKey){
+      online.phaseKey = rKey;
+      stopQuestionTimer();
+      hideOverlay();
+      animateOnlineResults(room);
+    }
+    if(isHost) hostAdvanceDelayed("next", room, 1950);
+    return;
+  }
+  if(status === "gameover"){
+    var gKey = room.matchId + "|gameover";
+    if(online.phaseKey !== gKey){
+      online.phaseKey = gKey;
+      stopQuestionTimer();
+      renderOnlineGameOver(room);
+    }
+  }
+}
+async function runOnlineCountdown(matchId){
+  var words = ["3", "2", "1", "FIGHT!"];
+  for(var i = 0; i < words.length; i++){
+    if(!online.room || online.room.matchId !== matchId || online.room.status !== "countdown") return;
+    showOverlay(words[i], i === 3 ? "" : "Same question. 5 seconds. Fast answers hit harder.");
+    if(i === 3) SFX.fight(); else SFX.beep();
+    await sleep(i === 3 ? 620 : 680);
+  }
+}
+function stopQuestionTimer(){
+  if(online.questionTimer){ clearInterval(online.questionTimer); online.questionTimer = null; }
+}
+function renderOnlineQuestion(room){
+  var q = (room.questions || [])[room.round];
+  if(!q) return;
+  renderQuestion(q);
+  var myAnswer = (room.answers || {})[fbUser.uid];
+  var buttons = Array.prototype.slice.call($("options").children);
+  buttons.forEach(function(b, i){
+    b.disabled = !!myAnswer;
+    b.addEventListener("click", function(){ submitOnlineAnswer(i); });
+  });
+  if(myAnswer && myAnswer.choice >= 0 && buttons[myAnswer.choice]){
+    buttons[myAnswer.choice].style.borderColor = online.myIdx === 0 ? "var(--cyan)" : "var(--pink)";
+  }
+  online.answeredRound = myAnswer ? room.round : -1;
+  online.questionStartedLocal = Date.now();
+  var startedAt = room.questionStartedAt || 0;
+  var remain0 = startedAt ? CONFIG.questionMs - (Date.now() - startedAt) : CONFIG.questionMs;
+  if(remain0 < 0 || remain0 > CONFIG.questionMs) remain0 = CONFIG.questionMs;
+  setTimerUI(remain0);
+  renderAnswerStatus(room);
+  stopQuestionTimer();
+  var deadline = Date.now() + remain0;
+  online.questionTimer = setInterval(function(){
+    var remain = deadline - Date.now();
+    setTimerUI(remain);
+    if(remain <= 0){
+      stopQuestionTimer();
+      if(online.room && online.room.status === "question" &&
+         !(online.room.answers || {})[fbUser.uid]){
+        submitOnlineAnswer(-1);
+      }
+    }
+  }, 40);
+}
+function renderAnswerStatus(room){
+  if(room.status !== "question") return;
+  var answers = room.answers || {};
+  var mine = answers[fbUser.uid];
+  var opp = (room.players || [])[opponentIdx()];
+  var theirs = opp ? answers[opp.uid] : null;
+  var pill = $("turn-pill");
+  pill.className = "pill turn" + (online.myIdx === 1 ? " p2" : "");
+  pill.textContent = mine
+    ? (theirs ? "Both locked in…" : "Locked in! Waiting for " + (opp ? opp.name : "opponent") + "…")
+    : (theirs ? (opp ? opp.name : "Opponent") + " locked in — your answer, fast!" : "Your answer — tap fast for bonus damage!");
+}
+function submitOnlineAnswer(choice){
+  var room = online.room;
+  if(!room || room.status !== "question" || !fbUser) return;
+  if((room.answers || {})[fbUser.uid]) return;
+  if(online.answeredRound === room.round) return;
+  online.answeredRound = room.round;
+  stopQuestionTimer();
+  var startedAt = room.questionStartedAt || online.questionStartedLocal;
+  var ms = choice < 0 ? CONFIG.questionMs
+    : Math.max(0, Math.min(CONFIG.questionMs, Date.now() - startedAt));
+  var buttons = Array.prototype.slice.call($("options").children);
+  buttons.forEach(function(b){ b.disabled = true; });
+  if(choice >= 0 && buttons[choice]){
+    buttons[choice].style.borderColor = online.myIdx === 0 ? "var(--cyan)" : "var(--pink)";
+    buttons[choice].style.background = online.myIdx === 0 ? "rgba(34,211,238,.14)" : "rgba(255,46,136,.14)";
+    SFX.click();
+  }
+  var upd = { updatedAt: serverTs() };
+  upd["answers." + fbUser.uid] = { choice: choice, answerTimeMs: ms, round: room.round };
+  fbDb.collection("ameeshaRooms").doc(online.code).update(upd).catch(function(err){
+    toast(fbErrorText(err, "sending your answer"));
+  });
+}
+
+/* ---------- Host resolver ---------- */
+function roomRef(){ return fbDb.collection("ameeshaRooms").doc(online.code); }
+function hostAdvance(nextStatus, room){
+  var key = room.matchId + "|" + room.status + "->" + nextStatus;
+  if(online.hostActionKey === key) return;
+  online.hostActionKey = key;
+  var upd = { status: nextStatus, updatedAt: serverTs() };
+  if(nextStatus === "countdown") upd.countdownStartedAt = Date.now();
+  if(nextStatus === "question"){ upd.questionStartedAt = Date.now(); upd.answers = {}; }
+  roomRef().update(upd).catch(function(){});
+}
+function hostAdvanceDelayed(nextStatus, room, delay){
+  var key = room.matchId + "|" + room.status + "|" + (room.round || 0) + "->" + nextStatus;
+  if(online.hostActionKey === key) return;
+  online.hostActionKey = key;
+  var matchId = room.matchId, fromStatus = room.status, fromRound = room.round || 0;
+  setTimeout(function(){
+    if(!online.room || online.room.matchId !== matchId) return;
+    if(online.room.status !== fromStatus || (online.room.round || 0) !== fromRound) return;
+    if(nextStatus === "next") hostNextRound();
+    else hostAdvance(nextStatus, online.room);
+  }, delay);
+}
+function maybeResolve(room){
+  var answers = room.answers || {};
+  var players = room.players || [];
+  if(players.length < 2) return;
+  if(!answers[players[0].uid] || !answers[players[1].uid]) return;
+  var key = room.matchId + "|resolve|" + room.round;
+  if(online.resolvingKey === key) return;
+  online.resolvingKey = key;
+  var round = room.round;
+  fbDb.runTransaction(function(tx){
+    return tx.get(roomRef()).then(function(snap){
+      if(!snap.exists) return;
+      var r = snap.data();
+      if(r.status !== "question" || r.round !== round) return;
+      var ans = r.answers || {};
+      if(!ans[r.players[0].uid] || !ans[r.players[1].uid]) return;
+      var q = (r.questions || [])[r.round];
+      if(!q) return;
+      var results = r.players.map(function(p, i){
+        var a = ans[p.uid] || {};
+        var choice = [0,1,2,3].indexOf(a.choice) >= 0 ? a.choice : -1;
+        var ms = Math.max(0, Math.min(CONFIG.questionMs, num(a.answerTimeMs)));
+        var correct = choice === q.correctAnswer;
+        var calc = calcDamage(correct, ms, numPair(r.streaks, 0)[i]);
+        return { uid: p.uid, choice: choice, answerTimeMs: ms,
+          correct: correct, damage: calc.damage, tier: calc.tier, label: calc.label };
+      });
+      var hp = numPair(r.hp, CONFIG.startHP);
+      hp[0] = Math.max(0, hp[0] - results[1].damage);
+      hp[1] = Math.max(0, hp[1] - results[0].damage);
+      var streaks = numPair(r.streaks, 0);
+      var best = numPair(r.bestStreaks, 0);
+      var correct = numPair(r.correct, 0);
+      var wrong = numPair(r.wrong, 0);
+      var fast = numPair(r.fast, 0);
+      var dealt = numPair(r.damageDealt, 0);
+      results.forEach(function(res, i){
+        if(res.correct){
+          correct[i]++; streaks[i]++;
+          best[i] = Math.max(best[i], streaks[i]);
+          if(res.answerTimeMs < CONFIG.fastMs) fast[i]++;
+          dealt[i] += res.damage;
+        } else { wrong[i]++; streaks[i] = 0; }
+      });
+      var events = (r.events || []).concat([{
+        type: "round", round: r.round, results: results, hpAfter: hp, at: Date.now()
+      }]);
+      tx.update(roomRef(), {
+        status: "resolve", hp: hp, streaks: streaks, bestStreaks: best,
+        correct: correct, wrong: wrong, fast: fast, damageDealt: dealt,
+        roundsPlayed: num(r.roundsPlayed) + 1,
+        events: events, lastResults: results, updatedAt: serverTs()
+      });
+    });
+  }).catch(function(){ online.resolvingKey = ""; });
+}
+function hostNextRound(){
+  var room = online.room;
+  if(!room || room.status !== "resolve") return;
+  var hp = room.hp || [100, 100];
+  var done = hp[0] <= 0 || hp[1] <= 0 || (room.round || 0) >= CONFIG.maxQuestions - 1;
+  if(done){
+    var winnerIdx = hp[0] === hp[1] ? -1 : (hp[0] > hp[1] ? 0 : 1);
+    roomRef().update({
+      status: "gameover", winnerIdx: winnerIdx,
+      winner: winnerIdx >= 0 ? room.players[winnerIdx].uid : null,
+      updatedAt: serverTs()
+    }).catch(function(){});
+  } else {
+    roomRef().update({
+      status: "question", round: (room.round || 0) + 1,
+      answers: {}, questionStartedAt: Date.now(), updatedAt: serverTs()
+    }).catch(function(){});
+  }
+}
+function animateOnlineResults(room){
+  var q = (room.questions || [])[room.round];
+  var results = (Array.isArray(room.lastResults) ? room.lastResults : []).map(function(r){
+    r = r || {};
+    return { choice: [0,1,2,3].indexOf(r.choice) >= 0 ? r.choice : -1,
+      answerTimeMs: num(r.answerTimeMs), correct: !!r.correct,
+      damage: num(r.damage), tier: String(r.tier || "none"),
+      label: String(r.label || "Hit!") };
+  });
+  if(q){
+    renderQuestion(q);
+    revealOptions(q, results.map(function(r){ return { choice: r.choice }; }));
+  }
+  var anyAttack = results.some(function(r){ return r.damage > 0; });
+  if(!anyAttack){
+    setFighterState(0, "block", 800); setFighterState(1, "block", 800);
+    SFX.block();
+  } else {
+    results.forEach(function(r, i){
+      if(r.damage > 0) setFighterState(i, tierState(r.tier), r.tier === "special" ? 950 : 720);
+    });
+    if(results.some(function(r){ return r.tier === "special"; })) SFX.special();
+    else if(results.some(function(r){ return r.tier === "combo" || r.tier === "critical"; })) SFX.kick();
+    else SFX.punch();
+    setTimeout(function(){
+      results.forEach(function(r, i){
+        if(r.damage > 0){
+          var d = 1 - i, f = fighters[d];
+          setFighterState(d, "hit", 700);
+          burst(f.baseX, 356, i === 0 ? "#67e8f9" : "#ff7ab8", r.damage >= 25 ? 34 : 20, r.damage >= 25 ? 10 : 7);
+          burst(f.baseX, 356, "#ffd60a", 10, 6);
+          floater(f.baseX, 268, "-" + r.damage, r.damage >= 25 ? "#ffd60a" : "#ffffff", r.damage >= 25);
+          if(r.tier === "combo" || r.tier === "special")
+            floater(fighters[i].baseX, 210, r.tier === "special" ? "SPECIAL!" : "COMBO!", "#ff2e88", true);
+        }
+      });
+      shake = Math.max(results[0] ? results[0].damage : 0, results[1] ? results[1].damage : 0) >= 25 ? 16 : 9;
+      if(results.some(function(r){ return r.tier === "special"; })) flashA = 0.35;
+    }, 240);
+  }
+  var names = match.players.map(function(p){ return p.name; });
+  var headline;
+  if(!anyAttack) headline = "NO DAMAGE — BOTH BLOCKED!";
+  else if(results[0].damage > 0 && results[1].damage > 0) headline = "DOUBLE STRIKE!";
+  else {
+    var w = results[0].damage > 0 ? 0 : 1;
+    headline = names[w].toUpperCase() + " — " + results[w].label.toUpperCase() + " -" + results[w].damage + " HP";
+  }
+  var sub = results.map(function(r, i){
+    return names[i] + (r.choice < 0 ? " timed out" :
+      r.correct ? " correct in " + (r.answerTimeMs / 1000).toFixed(1) + "s" : " wrong");
+  }).join(" · ");
+  $("result-banner").innerHTML = esc(headline) + '<span class="sub">' + esc(sub) + "</span>";
+  $("turn-pill").textContent = "Round resolved";
+  updateHUD();
+}
+
+/* ---------- Game over, points, rematch, forfeit ---------- */
+function renderOnlineGameOver(room){
+  var hp = numPair(room.hp, CONFIG.startHP);
+  var winnerIdx = [-1, 0, 1].indexOf(room.winnerIdx) >= 0 ? room.winnerIdx
+    : (hp[0] === hp[1] ? -1 : (hp[0] > hp[1] ? 0 : 1));
+  var ko = hp[0] <= 0 || hp[1] <= 0;
+  if(winnerIdx >= 0){
+    setFighterState(winnerIdx, "victory", 4000);
+    setFighterState(1 - winnerIdx, "defeat", 4000);
+    burst(fighters[winnerIdx].baseX, 300, "#ffd60a", 46, 9);
+    burst(fighters[winnerIdx].baseX, 300, "#22d3ee", 30, 7);
+    burst(fighters[winnerIdx].baseX, 300, "#ff2e88", 30, 7);
+  }
+  showOverlay(ko ? "K.O." : "FINISH!",
+    winnerIdx === -1 ? "Dead even!" :
+    match.players[winnerIdx].name + " wins the battle!" + (room.forfeit ? " (forfeit)" : ""));
+  if(ko) SFX.ko(); else SFX.win();
+  applyResults(winnerIdx); // local profile/history on this device (idempotent)
+  recordOnlineResult(room, winnerIdx);
+  var matchId = room.matchId;
+  setTimeout(function(){
+    if(!online.room || online.room.matchId !== matchId || online.room.status !== "gameover") return;
+    hideOverlay();
+    var p = match.players;
+    var title = winnerIdx === -1 ? "It's a draw!" :
+      winnerIdx === online.myIdx ? "You win!" : p[winnerIdx].name + " wins!";
+    var html = "<h2>" + esc(title) + "</h2>";
+    html += '<p class="muted">Final HP — ' + esc(p[0].name) + ": <b>" + hp[0] + "</b> · " +
+      esc(p[1].name) + ": <b>" + hp[1] + "</b> · " + num(room.roundsPlayed) + " questions" +
+      (room.forfeit ? " · decided by forfeit" : "") + "</p>";
+    html += '<div class="statgrid">' +
+      '<div class="stat"><b>' + p[online.myIdx].correct + "/" + num(room.roundsPlayed) + '</b><span>Your correct</span></div>' +
+      '<div class="stat"><b>' + p[online.myIdx].damageDealt + '</b><span>Your damage</span></div>' +
+      '<div class="stat"><b>' + p[online.myIdx].bestStreak + '</b><span>Best streak</span></div></div>';
+    html += '<p id="online-earned" class="muted small">Saving your online points…</p>';
+    html += '<div class="row" style="margin-top:14px">' +
+      '<button class="btn primary" id="btn-online-rematch" type="button">Rematch</button>' +
+      '<button class="btn" id="btn-online-board" type="button">Leaderboard</button>' +
+      '<button class="btn ghost" id="btn-online-menu" type="button">Main menu</button></div>' +
+      '<p class="small muted">Rematch restarts in this same room (' + esc(online.code) + ") — your opponent sees it live.</p>";
+    var box = $("gameover");
+    box.innerHTML = html;
+    box.classList.remove("hidden");
+    box.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+    $("btn-online-rematch").addEventListener("click", requestRematch);
+    $("btn-online-board").addEventListener("click", function(){
+      quitToMenu(); renderBoard(); showView("view-board"); refreshOnlineLeaderboard();
+    });
+    $("btn-online-menu").addEventListener("click", quitToMenu);
+  }, 1700);
+}
+function recordOnlineResult(room, winnerIdx){
+  if(!fbUser || !fbDb || online.recordedMatchId === room.matchId) return;
+  online.recordedMatchId = room.matchId;
+  var myIdx = online.myIdx;
+  var isWin = winnerIdx === myIdx, isDraw = winnerIdx === -1;
+  // Host writes the create-only match record (rules require winnerUid or
+  // loserUid to be the writer; on a draw the host uid fills winnerUid and
+  // draw:true carries the real result).
+  if(room.hostUid === fbUser.uid && (room.players || []).length === 2){
+    fbDb.collection("ameeshaMatches").doc(room.matchId).set({
+      matchId: room.matchId, roomCode: online.code,
+      winnerUid: winnerIdx >= 0 ? room.players[winnerIdx].uid : room.hostUid,
+      loserUid: winnerIdx >= 0 ? room.players[1 - winnerIdx].uid : room.players[1].uid,
+      draw: isDraw, forfeit: !!room.forfeit,
+      players: room.players,
+      playerUids: room.players.map(function(p){ return p.uid; }),
+      hp: room.hp, rounds: room.roundsPlayed || 0,
+      createdAt: serverTs()
+    }).catch(function(){ /* already recorded */ });
+  }
+  // Each player updates only their own stats doc, guarded by
+  // lastRecordedMatchId inside a transaction so points land exactly once.
+  var ref = fbDb.collection("ameeshaPlayers").doc(fbUser.uid);
+  var earned = 0;
+  fbDb.runTransaction(function(tx){
+    return tx.get(ref).then(function(snap){
+      var d = snap.exists ? snap.data() : {};
+      if(d.lastRecordedMatchId === room.matchId){ earned = -1; return; }
+      var newStreak = isWin ? num(d.currentWinStreak) + 1 : isDraw ? num(d.currentWinStreak) : 0;
+      earned = (isWin ? CONFIG.points.win : isDraw ? CONFIG.points.draw : CONFIG.points.loss)
+        + numPair(room.fast, 0)[myIdx] * CONFIG.points.fastBonus
+        + (numPair(room.wrong, 0)[myIdx] === 0 && numPair(room.correct, 0)[myIdx] > 0 ? CONFIG.points.perfect : 0)
+        + (isWin ? (CONFIG.points.streakBonus[Math.min(5, newStreak)] || 0) : 0);
+      tx.set(ref, {
+        uid: fbUser.uid, name: myDisplayName(), avatar: myAvatar(),
+        points: num(d.points) + earned,
+        wins: num(d.wins) + (isWin ? 1 : 0),
+        losses: num(d.losses) + (!isWin && !isDraw ? 1 : 0),
+        draws: num(d.draws) + (isDraw ? 1 : 0),
+        gamesPlayed: num(d.gamesPlayed) + 1,
+        totalDamage: num(d.totalDamage) + numPair(room.damageDealt, 0)[myIdx],
+        totalCorrect: num(d.totalCorrect) + numPair(room.correct, 0)[myIdx],
+        totalQuestions: num(d.totalQuestions) + num(room.roundsPlayed),
+        highestCombo: Math.max(d.highestCombo || 0, numPair(room.bestStreaks, 0)[myIdx]),
+        currentWinStreak: newStreak,
+        bestWinStreak: Math.max(d.bestWinStreak || 0, newStreak),
+        lastRecordedMatchId: room.matchId,
+        updatedAt: serverTs()
+      }, { merge: true });
+    });
+  }).then(function(){
+    var el = $("online-earned");
+    if(el) el.innerHTML = earned >= 0
+      ? '<b style="color:var(--yellow)">+' + earned + " online leaderboard points</b> saved to your profile."
+      : "Online points for this match were already saved.";
+    refreshOnlineLeaderboard();
+  }).catch(function(err){
+    online.recordedMatchId = "";
+    var el = $("online-earned");
+    if(el) el.textContent = fbErrorText(err, "saving online points");
+  });
+}
+function requestRematch(){
+  var room = online.room;
+  if(!room || room.status !== "gameover") return;
+  SFX.click();
+  var seed = Math.floor(Math.random() * 1e9);
+  var questions = buildOnlineQuestions(seed);
+  var matchNumber = (room.matchNumber || 1) + 1;
+  var fields = freshMatchFields(seed, questions, matchNumber, online.code);
+  fields.status = "countdown";
+  fields.countdownStartedAt = Date.now();
+  fields.updatedAt = serverTs();
+  fbDb.runTransaction(function(tx){
+    return tx.get(roomRef()).then(function(snap){
+      if(!snap.exists || snap.data().status !== "gameover") return;
+      tx.update(roomRef(), fields);
+    });
+  }).catch(function(err){ toast(fbErrorText(err, "starting the rematch")); });
+}
+function claimForfeit(){
+  var room = online.room;
+  if(!room || room.status === "gameover" || (room.players || []).length < 2) return;
+  var myIdx = online.myIdx;
+  fbDb.runTransaction(function(tx){
+    return tx.get(roomRef()).then(function(snap){
+      if(!snap.exists) return;
+      var r = snap.data();
+      if(r.status === "gameover") return;
+      var opp = r.players[1 - myIdx];
+      var hb = tsMillis((r.heartbeats || {})[opp.uid]);
+      if(hb && Date.now() - hb < 30000) throw { code: "opponent-back" };
+      tx.update(roomRef(), {
+        status: "gameover", winnerIdx: myIdx, winner: fbUser.uid,
+        forfeit: true,
+        events: (r.events || []).concat([{ type: "forfeit", winnerIdx: myIdx, at: Date.now() }]),
+        updatedAt: serverTs()
+      });
+    });
+  }).catch(function(err){
+    if(err && err.code === "opponent-back") toast("Your opponent reconnected — no forfeit.");
+    else toast(fbErrorText(err, "claiming the forfeit"));
+  });
+}
+
+/* ---------- Online leaderboard & groups ---------- */
+function refreshOnlineLeaderboard(){
+  var statusEl = $("online-board-status"), table = $("online-board-table");
+  if(!fbReady || !fbDb){
+    statusEl.textContent = "Online service could not load — showing the local leaderboard below.";
+    table.innerHTML = "";
+    return;
+  }
+  if(!fbUser){
+    statusEl.textContent = "Sign in (Online mode) to see the persistent top 10. Local leaderboard below.";
+    table.innerHTML = "";
+    return;
+  }
+  statusEl.textContent = "Loading online top 10…";
+  fbDb.collection("ameeshaPlayers").orderBy("points", "desc").limit(10).get()
+    .then(function(snap){
+      var rows = [];
+      snap.forEach(function(doc){ rows.push(doc.data()); });
+      statusEl.textContent = rows.length
+        ? "Persistent leaderboard — points from online battles, top 10."
+        : "No online fighters yet. Play an online battle to claim #1!";
+      var head = "<tr><th>#</th><th>Fighter</th><th>Points</th><th>W–L</th><th>Win %</th><th>Accuracy</th><th>Best combo</th><th>Streak</th></tr>";
+      table.innerHTML = head + rows.map(function(p, i){
+        var medal = ["🥇", "🥈", "🥉"][i] || ("#" + (i + 1));
+        var me = fbUser && p.uid === fbUser.uid;
+        var acc = num(p.totalQuestions) ? Math.round(num(p.totalCorrect) / num(p.totalQuestions) * 100) : 0;
+        var wr = num(p.gamesPlayed) ? Math.round(num(p.wins) / num(p.gamesPlayed) * 100) : 0;
+        return '<tr' + (me ? ' class="me"' : "") + '><td class="rank">' + medal + "</td>" +
+          "<td><b>" + esc(p.name || "Fighter") + "</b>" + (me ? ' <span class="pill turn">YOU</span>' : "") + "</td>" +
+          '<td><b style="color:var(--yellow)">' + num(p.points) + "</b></td>" +
+          "<td>" + num(p.wins) + "–" + num(p.losses) + "</td><td>" + wr + "%</td>" +
+          "<td>" + acc + "%</td><td>" + num(p.highestCombo) + "</td>" +
+          "<td>" + num(p.currentWinStreak) + " (best " + num(p.bestWinStreak) + ")</td></tr>";
+      }).join("");
+    })
+    .catch(function(err){
+      statusEl.textContent = fbErrorText(err, "loading the online leaderboard") +
+        " Showing the local leaderboard below.";
+      table.innerHTML = "";
+    });
+}
+function syncGroupCreate(g){
+  if(!fbUser || !fbDb) return;
+  var ref = fbDb.collection("ameeshaGroups").doc(g.code);
+  ref.get().then(function(snap){
+    if(snap.exists) return syncGroupJoin(g);
+    var names = {}; names[fbUser.uid] = myDisplayName();
+    return ref.set({ code: g.code, name: g.name, memberIds: [fbUser.uid],
+      memberNames: names, createdBy: fbUser.uid,
+      createdAt: serverTs(), updatedAt: serverTs() });
+  }).then(function(){ toast("Group " + g.code + " synced online."); })
+    .catch(function(err){ toast(fbErrorText(err, "syncing the group online")); });
+}
+function syncGroupJoin(g){
+  if(!fbUser || !fbDb) return;
+  var ref = fbDb.collection("ameeshaGroups").doc(g.code);
+  ref.get().then(function(snap){
+    if(!snap.exists){
+      var names = {}; names[fbUser.uid] = myDisplayName();
+      return ref.set({ code: g.code, name: g.name, memberIds: [fbUser.uid],
+        memberNames: names, createdBy: fbUser.uid,
+        createdAt: serverTs(), updatedAt: serverTs() });
+    }
+    var upd = { memberIds: firebase.firestore.FieldValue.arrayUnion(fbUser.uid),
+      updatedAt: serverTs() };
+    upd["memberNames." + fbUser.uid] = myDisplayName();
+    return ref.update(upd);
+  }).then(function(){ toast("Group " + g.code + " synced online."); })
+    .catch(function(err){ toast(fbErrorText(err, "syncing the group online")); });
+}
+
+/* ---------- Auth actions & init ---------- */
+function signInGoogle(){
+  if(!fbReady){ setAuthError("Online service could not load. Local modes still work."); return; }
+  setAuthError("");
+  var provider = new firebase.auth.GoogleAuthProvider();
+  fbAuth.signInWithPopup(provider).catch(function(err){
+    setAuthError(fbErrorText(err, "Google sign-in"));
+  });
+}
+function signInGuest(){
+  if(!fbReady){ setAuthError("Online service could not load. Local modes still work."); return; }
+  setAuthError("");
+  fbAuth.signInAnonymously().catch(function(err){
+    setAuthError(fbErrorText(err, "guest sign-in"));
+  });
+}
+function initOnline(){
+  // Prefill a room code from a shared link (?room=ABC123 or #room=ABC123).
+  try{
+    var fromQuery = new URLSearchParams(window.location.search).get("room");
+    var fromHash = (window.location.hash.match(/room=([A-Za-z0-9]{6})/) || [])[1];
+    var pending = (fromQuery || fromHash || "").toUpperCase();
+    if(/^[A-Z0-9]{6}$/.test(pending)){
+      online.pendingRoom = pending;
+      $("join-code").value = pending;
+      ui.mode = "online"; syncModeUI();
+      setAuthError("Room " + pending + " loaded from the invite link — sign in and you'll join automatically.");
+    }
+  }catch(e){}
+  $("name-p1").addEventListener("input", function(){ $("name-p1").dataset.touched = "1"; });
+  $("btn-google").addEventListener("click", signInGoogle);
+  $("btn-guest").addEventListener("click", signInGuest);
+  $("btn-signout").addEventListener("click", function(){
+    leaveRoom(false);
+    if(fbAuth) fbAuth.signOut().catch(function(){});
+    toast("Signed out. Local modes still work.");
+  });
+  $("btn-join-room").addEventListener("click", function(){ ac(); joinBattle($("join-code").value); });
+  $("join-code").addEventListener("keydown", function(ev){
+    if(ev.key === "Enter"){ ev.preventDefault(); joinBattle($("join-code").value); }
+  });
+  $("btn-copy-invite").addEventListener("click", function(){
+    if(!online.code) return;
+    var text = "Join my Ameesha Battle! Open the game, choose Online mode, sign in, " +
+      "and enter room code " + online.code + " to fight me live.";
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(
+        function(){ toast("Invite copied — send it to your friend!"); },
+        function(){ toast("Room code: " + online.code); });
+    } else toast("Room code: " + online.code);
+  });
+  $("btn-forfeit").addEventListener("click", claimForfeit);
+  $("btn-refresh-online-board").addEventListener("click", refreshOnlineLeaderboard);
+
+  if(typeof firebase === "undefined"){
+    fbReady = false; renderAuthUI();
+    return;
+  }
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    fbAuth = firebase.auth();
+    fbDb = firebase.firestore();
+    fbReady = true;
+  }catch(err){
+    fbReady = false; renderAuthUI();
+    setAuthError(fbErrorText(err, "starting Firebase"));
+    return;
+  }
+  fbAuth.onAuthStateChanged(function(user){
+    fbUser = user;
+    if(user && user.displayName && !$("name-p1").dataset.touched){
+      $("name-p1").value = user.displayName.slice(0, 16);
+      renderMenu();
+    }
+    renderAuthUI();
+    if(user){
+      ensurePlayerProfile().then(refreshOnlineLeaderboard);
+      if(online.pendingRoom && !online.code){
+        var code = online.pendingRoom;
+        online.pendingRoom = null;
+        joinBattle(code);
+      }
+    } else {
+      refreshOnlineLeaderboard();
+    }
+  });
+  renderAuthUI();
+}
+window.ABOnline = {
+  createBattle: createBattle,
+  joinBattle: joinBattle,
+  leaveRoom: leaveRoom,
+  refreshLeaderboard: refreshOnlineLeaderboard,
+  syncGroupCreate: syncGroupCreate,
+  syncGroupJoin: syncGroupJoin
+};
+initOnline();
 </script>
 </body>
 </html>
