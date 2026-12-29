@@ -1,0 +1,1833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Ameesha Battle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070510; --bg2:#120a2a; --panel:#17102f; --panel2:#1f1542; --line:#3b2a72;
+  --ink:#f6f2ff; --muted:#b9aede; --pink:#ff2e88; --pink2:#ff7ab8; --cyan:#22d3ee;
+  --yellow:#ffd60a; --green:#34e07a; --red:#ff4757; --orange:#ff8a3d;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); font-family:"Outfit",system-ui,sans-serif;
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(255,46,136,.28), transparent 60%),
+    radial-gradient(900px 600px at 90% 0%, rgba(34,211,238,.22), transparent 60%),
+    radial-gradient(700px 500px at 50% 110%, rgba(124,58,237,.30), transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 55%);
+  min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 48px}
+.display{font-family:"Bungee",system-ui,sans-serif;letter-spacing:.02em}
+.hidden{display:none !important}
+
+/* ---------- Menu hero ---------- */
+.hero{text-align:center;padding:26px 8px 6px;position:relative}
+.hero .kicker{color:var(--cyan);font-weight:800;letter-spacing:.28em;font-size:.72rem;text-transform:uppercase}
+.hero h1{
+  font-family:"Bungee","Arial Black",sans-serif;font-size:clamp(2.6rem,9vw,5.6rem);line-height:.95;margin:.12em 0 .08em;
+  background:linear-gradient(92deg,#fff 5%,var(--pink2) 38%,var(--pink) 55%,var(--yellow) 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 22px rgba(255,46,136,.45));
+}
+.hero .tag{color:var(--muted);font-size:clamp(1rem,2.6vw,1.25rem);max-width:640px;margin:0 auto}
+.hero .tag b{color:var(--ink)}
+.vs-badge{
+  display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin-top:18px;padding:10px 18px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(23,16,47,.75);font-weight:800;font-size:.9rem;
+}
+.vs-badge .dot{width:10px;height:10px;border-radius:50%;background:var(--pink);box-shadow:0 0 14px var(--pink)}
+.vs-badge .dot.c{background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.marquee{overflow:hidden;white-space:nowrap;margin:20px -16px 4px;opacity:.85;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee span{display:inline-block;padding-right:2.2em;font-family:"Bungee","Arial Black",sans-serif;font-size:.85rem;color:#8f7fd6;animation:scroll 26s linear infinite}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee span{animation:none}}
+
+/* ---------- Cards & controls ---------- */
+.grid{display:grid;grid-template-columns:1.35fr .85fr;gap:18px;margin-top:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.card h2{font-family:"Bungee","Arial Black",sans-serif;font-size:1.15rem;margin:0 0 4px}
+.card .sub{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+label.f{display:block;font-weight:700;font-size:.85rem;margin:12px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+input[type=text],select,textarea{
+  width:100%;background:#0d0822;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+textarea{min-height:84px;resize:vertical}
+.names{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+.names .vs{font-family:"Bungee","Arial Black",sans-serif;color:var(--yellow);padding-bottom:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button,.chipbtn{
+  background:#0d0822;border:1px solid var(--line);border-radius:12px;padding:10px 6px;font-weight:800;color:var(--muted);
+  transition:transform .12s,border-color .12s,color .12s}
+.seg button small{display:block;font-weight:600;font-size:.72rem;margin-top:2px}
+.seg button[aria-pressed=true]{color:#fff;border-color:var(--pink);background:linear-gradient(180deg,rgba(255,46,136,.35),rgba(255,46,136,.12));
+  box-shadow:0 0 0 1px var(--pink),0 8px 22px rgba(255,46,136,.35)}
+.seg.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:560px){.seg.four{grid-template-columns:repeat(2,1fr)} .seg{grid-template-columns:1fr 1fr 1fr}}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;border:1px solid var(--line);
+  background:#241856;padding:12px 18px;font-weight:800;color:var(--ink);text-decoration:none;
+  transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.15)} .btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(92deg,var(--pink),#ff6a3d);border:none;color:#fff;
+  box-shadow:0 12px 30px rgba(255,46,136,.45)}
+.btn.cyan{background:linear-gradient(92deg,#0891b2,var(--cyan));border:none;color:#04222b}
+.btn.ghost{background:transparent}
+.btn.big{width:100%;font-family:"Bungee","Arial Black",sans-serif;font-size:1.35rem;padding:16px;margin-top:18px;border-radius:16px}
+.btn.small{padding:8px 12px;min-height:40px;font-size:.9rem;border-radius:10px}
+.btn.danger{background:rgba(255,71,87,.15);border-color:var(--red);color:#ffb3ba}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.row .btn{flex:1}
+.notice{border:1px dashed var(--yellow);background:rgba(255,214,10,.08);border-radius:12px;
+  padding:12px 14px;font-size:.92rem;color:#ffe98a;margin-top:14px}
+.notice b{color:var(--yellow)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat{background:#0d0822;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.3rem}
+.stat span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.titles{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.title-chip{background:rgba(255,214,10,.14);border:1px solid rgba(255,214,10,.55);color:#ffe98a;
+  border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:800}
+details.how{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#0d0822}
+details.how summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}
+details.how li{margin:6px 0;color:var(--muted)} details.how b{color:var(--ink)}
+.dmg-table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+.dmg-table td{padding:6px 4px;border-bottom:1px solid #2a1d57;color:var(--muted)}
+.dmg-table td:last-child{text-align:right;font-weight:900;color:var(--yellow)}
+
+/* ---------- Game ---------- */
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.game-top .mode-label{font-weight:800;color:var(--muted);font-size:.9rem}
+.iconbtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#0d0822;font-size:1.15rem;flex:none}
+.hp-row{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.fighter-head .name{font-family:"Bungee","Arial Black",sans-serif;font-size:clamp(.85rem,3vw,1.15rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fighter-head.right{text-align:right}
+.fighter-head .meta{font-size:.8rem;color:var(--muted);font-weight:700;min-height:1.1em}
+.combo{color:var(--yellow);font-weight:900}
+.hpbar{position:relative;height:22px;background:#0d0822;border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-top:4px}
+.hpbar .ghost,.hpbar .fill{position:absolute;top:0;bottom:0;left:0;border-radius:999px}
+.hpbar .ghost{background:#fff;opacity:.75;transition:width 1s ease .4s}
+.hpbar .fill{transition:width .35s ease}
+.hpbar.p1 .fill{background:linear-gradient(90deg,#0891b2,var(--cyan));box-shadow:0 0 16px rgba(34,211,238,.8)}
+.hpbar.p2 .fill{background:linear-gradient(90deg,var(--pink),#ff6a3d);box-shadow:0 0 16px rgba(255,46,136,.8)}
+.hpbar.right .ghost,.hpbar.right .fill{left:auto;right:0}
+.hp-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;
+  text-shadow:0 1px 4px #000;z-index:2}
+.round-badge{font-family:"Bungee","Arial Black",sans-serif;text-align:center;color:var(--yellow);font-size:.95rem;line-height:1.15}
+.round-badge small{display:block;color:var(--muted);font-family:"Outfit";font-weight:800;font-size:.7rem;letter-spacing:.14em}
+.arena-shell{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  box-shadow:0 22px 54px rgba(0,0,0,.55),0 0 0 1px rgba(255,46,136,.15),0 0 44px rgba(124,58,237,.35)}
+canvas#arena{display:block;width:100%;aspect-ratio:16/9;background:#0a0620}
+@media(max-width:640px){canvas#arena{aspect-ratio:4/3}}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;background:rgba(5,3,18,.45);backdrop-filter:blur(1.5px);padding:18px;z-index:5}
+.overlay .big-word{font-family:"Bungee","Arial Black",sans-serif;font-size:clamp(3rem,14vw,6.5rem);line-height:1;
+  color:var(--yellow);text-shadow:0 0 34px rgba(255,214,10,.65),0 8px 0 rgba(0,0,0,.35)}
+.overlay .big-word.ko{color:var(--red);text-shadow:0 0 40px rgba(255,71,87,.8),0 8px 0 rgba(0,0,0,.35)}
+.overlay p{color:var(--ink);font-weight:700;max-width:440px}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+.qcard{margin-top:14px}
+.qmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.pill{border:1px solid var(--line);background:#0d0822;border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:800;color:var(--muted)}
+.pill.demo{border-color:var(--yellow);color:#ffe98a}
+.pill.turn{border-color:var(--cyan);color:var(--cyan)}
+.pill.turn.p2{border-color:var(--pink);color:var(--pink2)}
+.timer-wrap{display:flex;align-items:center;gap:10px;margin:10px 0}
+.timerbar{flex:1;height:12px;background:#0d0822;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.timerbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--yellow));border-radius:999px}
+.timerbar i.low{background:linear-gradient(90deg,var(--red),var(--orange))}
+.timer-num{font-family:"Bungee","Arial Black",sans-serif;min-width:52px;text-align:right}
+.question{font-size:clamp(1.15rem,3.4vw,1.5rem);font-weight:800;line-height:1.3;margin:4px 0 14px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.options{grid-template-columns:1fr}}
+.opt{
+  text-align:left;background:#0d0822;border:2px solid var(--line);border-radius:14px;padding:14px 16px;
+  font-weight:700;font-size:1.02rem;display:flex;gap:12px;align-items:center;min-height:60px;position:relative;
+  transition:border-color .12s,background .12s,transform .12s}
+.opt:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-1px)}
+.opt .key{flex:none;width:30px;height:30px;border-radius:9px;background:#241856;display:flex;align-items:center;
+  justify-content:center;font-weight:900;font-size:.85rem}
+.opt:disabled{cursor:default;opacity:.92}
+.opt.correct{border-color:var(--green);background:rgba(52,224,122,.16)}
+.opt.correct .key{background:var(--green);color:#05351a}
+.opt.wrong{border-color:var(--red);background:rgba(255,71,87,.16)}
+.opt.wrong .key{background:var(--red);color:#fff}
+.opt .pick{margin-left:auto;flex:none;font-size:.68rem;font-weight:900;letter-spacing:.06em;
+  border-radius:999px;padding:3px 8px;background:var(--cyan);color:#04222b}
+.opt .pick.p2{background:var(--pink);color:#fff}
+.result-banner{min-height:34px;text-align:center;font-family:"Bungee","Arial Black",sans-serif;font-size:clamp(.95rem,3vw,1.25rem);
+  margin-top:14px;color:var(--yellow)}
+.result-banner .sub{display:block;font-family:"Outfit";font-weight:700;font-size:.9rem;color:var(--muted);margin-top:2px}
+.gameover{margin-top:14px;text-align:center}
+.gameover h2{font-family:"Bungee","Arial Black",sans-serif;font-size:clamp(1.5rem,5vw,2.3rem);margin:0 0 6px}
+.codebox{width:100%;background:#0d0822;border:1px dashed var(--cyan);border-radius:12px;padding:12px;
+  font-family:ui-monospace,monospace;font-size:.82rem;word-break:break-all;color:#a5f3fc;text-align:left}
+
+/* ---------- Board / editor / history ---------- */
+.view-head{display:flex;align-items:center;gap:12px;margin:8px 0 16px;flex-wrap:wrap}
+.view-head h2{font-family:"Bungee","Arial Black",sans-serif;font-size:clamp(1.4rem,5vw,2.1rem);margin:0;flex:1}
+table.board{width:100%;border-collapse:collapse;font-size:.95rem}
+table.board th{text-align:left;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;padding:8px 6px}
+table.board td{padding:10px 6px;border-top:1px solid #2a1d57;vertical-align:top}
+table.board tr.me td{background:rgba(34,211,238,.09)}
+table.board .rank{font-family:"Bungee","Arial Black",sans-serif;color:var(--yellow)}
+.board-scroll{overflow-x:auto}
+@media(max-width:640px){
+  table.board th:nth-child(5),table.board td:nth-child(5),
+  table.board th:nth-child(7),table.board td:nth-child(7),
+  table.board th:nth-child(8),table.board td:nth-child(8){display:none}
+}
+.hist-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:#0d0822;
+  border-radius:14px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}
+.hist-item .w{font-weight:900}
+.q-item{border:1px solid var(--line);background:#0d0822;border-radius:14px;padding:14px;margin-bottom:10px}
+.q-item .opts{color:var(--muted);font-size:.9rem;margin-top:6px}
+.q-item .opts b{color:var(--green)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+.correct-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.correct-seg button{background:#0d0822;border:1px solid var(--line);border-radius:10px;font-weight:900;color:var(--muted)}
+.correct-seg button[aria-pressed=true]{background:var(--green);color:#05351a;border-color:var(--green)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#241856;border:1px solid var(--cyan);color:var(--ink);border-radius:999px;padding:12px 20px;
+  font-weight:800;box-shadow:0 14px 34px rgba(0,0,0,.5);z-index:50;max-width:92vw;text-align:center}
+footer{color:var(--muted);text-align:center;font-size:.85rem;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= MENU ================= -->
+<section id="view-menu">
+  <div class="hero">
+    <div class="kicker">How well do you know her?</div>
+    <h1>AMEESHA<br>BATTLE</h1>
+    <p class="tag">The fighting game where <b>knowing Ameesha better</b> gives you the power to beat your friends. Answer fast. Hit hard. <b>First to 0 HP loses.</b></p>
+    <div class="vs-badge"><span class="dot"></span> 2 FIGHTERS <span class="muted">·</span> SAME QUESTION <span class="muted">·</span> 5 SECONDS <span class="dot c"></span></div>
+  </div>
+  <div class="marquee" aria-hidden="true"><span id="marquee-text"></span></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Set up the battle</h2>
+      <p class="sub">Pick a mode, name your fighters, and fight.</p>
+
+      <label class="f" for="name-p1">Fighter names</label>
+      <div class="names">
+        <input type="text" id="name-p1" maxlength="16" value="Gladwin" autocomplete="off" aria-label="Player 1 name">
+        <span class="vs">VS</span>
+        <input type="text" id="name-p2" maxlength="16" value="Friend" autocomplete="off" aria-label="Player 2 name">
+      </div>
+
+      <label class="f">Mode</label>
+      <div class="seg" id="mode-seg" role="group" aria-label="Game mode">
+        <button type="button" data-mode="bot" aria-pressed="true">VS BOT<small>Solo fight</small></button>
+        <button type="button" data-mode="pass" aria-pressed="false">2 PLAYERS<small>Same device</small></button>
+        <button type="button" data-mode="challenge" aria-pressed="false">CHALLENGE<small>Async code</small></button>
+      </div>
+
+      <div id="difficulty-block">
+        <label class="f">Bot difficulty</label>
+        <div class="seg four" id="diff-seg" role="group" aria-label="Bot difficulty">
+          <button type="button" data-diff="easy" aria-pressed="false">EASY<small>Slow + shaky</small></button>
+          <button type="button" data-diff="medium" aria-pressed="true">MEDIUM<small>Fair fight</small></button>
+          <button type="button" data-diff="hard" aria-pressed="false">HARD<small>Fast + sharp</small></button>
+          <button type="button" data-diff="legend" aria-pressed="false">LEGEND<small>Near perfect</small></button>
+        </div>
+      </div>
+
+      <label class="f" for="qset">Question set</label>
+      <select id="qset" aria-label="Question set">
+        <option value="mixed">Mixed — my Ameesha questions + demo</option>
+        <option value="custom">My Ameesha questions only</option>
+        <option value="demo">Demo questions only</option>
+      </select>
+      <div class="notice" id="demo-notice"><b>Demo questions are placeholders</b>, not real facts about Ameesha. Add the real ones in the Question Editor and they will be used in matches.</div>
+
+      <button class="btn primary big" id="btn-fight" type="button">FIGHT!</button>
+      <p class="small muted" id="mode-hint" style="text-align:center;margin:10px 0 0"></p>
+
+      <div id="challenge-block" class="hidden">
+        <label class="f" for="challenge-code">Got a challenge code from a friend?</label>
+        <div class="row">
+          <input type="text" id="challenge-code" placeholder="Paste challenge code here" autocomplete="off" style="flex:2">
+          <button class="btn cyan" id="btn-join-challenge" type="button">Accept</button>
+        </div>
+        <p class="small muted">Challenge mode is <b>asynchronous</b>: you play a seeded bot match, get a code with your score, and your friend plays the same questions to try to beat it. It is not live online multiplayer.</p>
+      </div>
+
+      <details class="how">
+        <summary>How to play + damage table</summary>
+        <ul>
+          <li>Both fighters get the <b>same question</b> with <b>4 options</b> and <b>5 seconds</b>. Tap an answer or press <b>1–4</b>.</li>
+          <li>Answer correctly to <b>attack</b>. Both correct = both attack. Both wrong = nobody attacks.</li>
+          <li><b>Speed matters:</b> answering in under 2 seconds hits harder. Streaks build combos and specials.</li>
+          <li>Pass-and-play: Player 1 answers first, then pass the device. Answers stay hidden until both lock in.</li>
+          <li>Match ends at <b>KO</b> or after 15 questions — higher HP wins.</li>
+        </ul>
+        <table class="dmg-table">
+          <tr><td>Correct answer</td><td>10 DMG</td></tr>
+          <tr><td>Fast answer (under 2s)</td><td>15 DMG</td></tr>
+          <tr><td>Critical — fast on a 2+ streak</td><td>20 DMG</td></tr>
+          <tr><td>Combo — 3rd correct in a row</td><td>25 DMG</td></tr>
+          <tr><td>Special — 5th correct in a row</td><td>40 DMG</td></tr>
+        </table>
+      </details>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2 id="profile-title">Your profile</h2>
+        <p class="sub" id="profile-sub">Saved on this device.</p>
+        <div class="statgrid" id="profile-stats"></div>
+        <div class="titles" id="profile-titles"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="btn-board" type="button">Leaderboard</button>
+          <button class="btn" id="btn-history" type="button">History</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn cyan" id="btn-editor" type="button">Question Editor</button>
+          <button class="btn ghost" id="btn-sound" type="button" aria-pressed="true">Sound: ON</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h2>Top fighters</h2>
+        <p class="sub">Friend-group leaderboard, stored on this device.</p>
+        <div id="mini-board"></div>
+      </div>
+    </div>
+  </div>
+  <footer>Ameesha Battle — original fighters, synthesised sound, zero copyrighted assets. Profiles, questions and history live in this browser on this device.</footer>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="view-game" class="hidden">
+  <div class="game-top">
+    <button class="btn small ghost" id="btn-quit" type="button">← Menu</button>
+    <span class="mode-label" id="mode-label"></span>
+    <button class="iconbtn" id="btn-sound-game" type="button" aria-label="Toggle sound">🔊</button>
+  </div>
+
+  <div class="hp-row">
+    <div class="fighter-head">
+      <div class="name" id="hp-name-p1">P1</div>
+      <div class="hpbar p1"><div class="ghost" id="ghost-p1" style="width:100%"></div><div class="fill" id="fill-p1" style="width:100%"></div><div class="hp-num" id="hpnum-p1">100 HP</div></div>
+      <div class="meta" id="meta-p1"></div>
+    </div>
+    <div class="round-badge"><small>QUESTION</small><span id="round-num">1 / 15</span></div>
+    <div class="fighter-head right">
+      <div class="name" id="hp-name-p2">P2</div>
+      <div class="hpbar p2 right"><div class="ghost" id="ghost-p2" style="width:100%"></div><div class="fill" id="fill-p2" style="width:100%"></div><div class="hp-num" id="hpnum-p2">100 HP</div></div>
+      <div class="meta" id="meta-p2"></div>
+    </div>
+  </div>
+
+  <div class="arena-shell">
+    <canvas id="arena" width="960" height="540" aria-label="Fighting arena"></canvas>
+    <div class="overlay hidden" id="arena-overlay">
+      <div class="big-word pop" id="overlay-word">3</div>
+      <p id="overlay-text"></p>
+      <button class="btn primary hidden" id="overlay-btn" type="button">Ready</button>
+    </div>
+  </div>
+
+  <div class="card qcard" id="qcard">
+    <div class="qmeta">
+      <span class="pill turn" id="turn-pill">Your turn</span>
+      <span class="pill" id="cat-pill">Category</span>
+      <span class="pill" id="diff-pill">Easy</span>
+      <span class="pill demo hidden" id="demo-pill">DEMO QUESTION</span>
+    </div>
+    <div class="timer-wrap">
+      <div class="timerbar"><i id="timer-fill"></i></div>
+      <div class="timer-num" id="timer-num">5.0s</div>
+    </div>
+    <div class="question" id="question-text">Get ready…</div>
+    <div class="options" id="options"></div>
+    <div class="result-banner" id="result-banner" aria-live="polite"></div>
+  </div>
+
+  <div class="card gameover hidden" id="gameover"></div>
+</section>
+
+<!-- ================= LEADERBOARD ================= -->
+<section id="view-board" class="hidden">
+  <div class="view-head">
+    <button class="btn small ghost" data-back type="button">← Menu</button>
+    <h2>Leaderboard</h2>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div>
+        <label class="f" for="board-filter" style="margin-top:0">Show</label>
+        <select id="board-filter"><option value="all">Everyone on this device</option></select>
+      </div>
+    </div>
+    <div class="board-scroll" style="margin-top:10px">
+      <table class="board" id="board-table"></table>
+    </div>
+    <p class="small muted">Points: win +100 · loss +25 · fast answer +5 each · perfect game +50 · win-streak bonuses up to +75. Titles are computed from stats automatically.</p>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h2>Friend groups</h2>
+    <p class="sub">Create a group, share its code with friends, and filter the leaderboard by group. Groups are stored locally on this device — each device keeps its own copy.</p>
+    <div class="row">
+      <input type="text" id="group-name" placeholder="Group name, e.g. SRM CHAOS" maxlength="24">
+      <button class="btn primary" id="btn-create-group" type="button">Create group</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="group-code" placeholder="Group code, e.g. AMEESHA24" maxlength="16" style="text-transform:uppercase">
+      <button class="btn cyan" id="btn-join-group" type="button">Join group</button>
+    </div>
+    <div id="group-list" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section id="view-history" class="hidden">
+  <div class="view-head">
+    <button class="btn small ghost" data-back type="button">← Menu</button>
+    <h2>Match history</h2>
+  </div>
+  <div id="history-list"></div>
+</section>
+
+<!-- ================= EDITOR ================= -->
+<section id="view-editor" class="hidden">
+  <div class="view-head">
+    <button class="btn small ghost" data-back type="button">← Menu</button>
+    <h2>Question Editor</h2>
+  </div>
+  <div class="card">
+    <h2 id="editor-form-title">Add a real Ameesha question</h2>
+    <p class="sub">Your questions are saved on this device and used in matches. Demo questions stay clearly separated.</p>
+    <label class="f" for="q-text">Question</label>
+    <textarea id="q-text" aria-label="Question" maxlength="220" placeholder="e.g. What is Ameesha's go-to order at the canteen?"></textarea>
+    <div class="form-grid">
+      <div><label class="f" for="q-opt-0">Option A</label><input type="text" id="q-opt-0" aria-label="Option A" maxlength="80"></div>
+      <div><label class="f" for="q-opt-1">Option B</label><input type="text" id="q-opt-1" aria-label="Option B" maxlength="80"></div>
+      <div><label class="f" for="q-opt-2">Option C</label><input type="text" id="q-opt-2" aria-label="Option C" maxlength="80"></div>
+      <div><label class="f" for="q-opt-3">Option D</label><input type="text" id="q-opt-3" aria-label="Option D" maxlength="80"></div>
+      <div>
+        <label class="f" for="q-cat">Category</label>
+        <select id="q-cat" aria-label="Category"></select>
+      </div>
+      <div>
+        <label class="f" for="q-diff">Difficulty</label>
+        <select id="q-diff" aria-label="Difficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+      </div>
+    </div>
+    <label class="f">Correct answer</label>
+    <div class="correct-seg" id="q-correct" role="group" aria-label="Correct answer">
+      <button type="button" data-i="0" aria-pressed="true">A</button>
+      <button type="button" data-i="1" aria-pressed="false">B</button>
+      <button type="button" data-i="2" aria-pressed="false">C</button>
+      <button type="button" data-i="3" aria-pressed="false">D</button>
+    </div>
+    <p class="small" id="editor-error" style="color:#ffb3ba;min-height:1.2em"></p>
+    <div class="row">
+      <button class="btn primary" id="btn-save-q" type="button">Save question</button>
+      <button class="btn ghost hidden" id="btn-cancel-edit" type="button">Cancel edit</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>Your questions (<span id="q-count">0</span>)</h2>
+    <p class="sub">Export to back them up or share the set with friends; import on their device so everyone plays the same real questions.</p>
+    <div class="row">
+      <button class="btn" id="btn-export-q" type="button">Export JSON</button>
+      <button class="btn" id="btn-import-q" type="button">Import JSON</button>
+      <input type="file" id="import-file" accept="application/json,.json" class="hidden">
+    </div>
+    <label class="f" for="import-text">…or paste exported JSON</label>
+    <textarea id="import-text" placeholder='[{"question":"…","options":["…","…","…","…"],"correctAnswer":0,"category":"Favorites","difficulty":"easy"}]'></textarea>
+    <button class="btn cyan" id="btn-import-text" type="button" style="margin-top:10px">Import pasted JSON</button>
+    <div id="q-list" style="margin-top:18px"></div>
+  </div>
+</section>
+
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
+<script>
+"use strict";
+/* ================= Config (single source of gameplay numbers) ================= */
+var CONFIG = {
+  startHP: 100, questionMs: 5000, fastMs: 2000, maxQuestions: 15,
+  damage: { normal: 10, fast: 15, critical: 20, combo: 25, special: 40 },
+  points: { win: 100, loss: 25, draw: 50, fastBonus: 5, perfect: 50,
+            streakBonus: { 2: 10, 3: 25, 4: 45, 5: 75 } },
+  bot: {
+    easy:   { label: "Easy",   accuracy: 0.45, minMs: 2600, maxMs: 4700 },
+    medium: { label: "Medium", accuracy: 0.65, minMs: 1800, maxMs: 3900 },
+    hard:   { label: "Hard",   accuracy: 0.85, minMs: 900,  maxMs: 2700 },
+    legend: { label: "Legend", accuracy: 0.95, minMs: 600,  maxMs: 1900 }
+  }
+};
+var CATEGORIES = ["Personal","Favorites","Memories","Habits","Friend Group","Funny","Expose","Impossible"];
+
+/* Demo questions: placeholders ONLY, flagged demo:true, never real facts about Ameesha. */
+var DEMO_QUESTIONS = [
+  ["demo-01","DEMO: What is Ameesha's favourite colour? (placeholder — replace in the editor)",["Pink","Blue","Green","Black"],0,"Personal","easy"],
+  ["demo-02","DEMO: Which snack would Ameesha pick first? (placeholder)",["Samosa","Brownie","Maggi","Popcorn"],2,"Favorites","easy"],
+  ["demo-03","DEMO: What is Ameesha's go-to drink? (placeholder)",["Cold coffee","Masala chai","Lemonade","Hot chocolate"],0,"Favorites","easy"],
+  ["demo-04","DEMO: Where did the friend group first hang out together? (placeholder)",["Canteen","Library steps","Bus stop","Hostel corridor"],0,"Memories","medium"],
+  ["demo-05","DEMO: What time does Ameesha usually wake up on a holiday? (placeholder)",["6 AM","8 AM","10 AM","Whenever the sun gives up"],2,"Habits","medium"],
+  ["demo-06","DEMO: Who in the group replies to texts the fastest? (placeholder)",["Ameesha","The group admin","Nobody, ever","Whoever needs notes"],0,"Friend Group","easy"],
+  ["demo-07","DEMO: What is Ameesha's most-used excuse for being late? (placeholder)",["Traffic","Alarm betrayed me","Was almost ready","Time is a construct"],1,"Expose","medium"],
+  ["demo-08","DEMO: Exactly how many unread chats are on Ameesha's phone right now? (placeholder)",["3","27","104","The number is unknowable"],3,"Impossible","hard"],
+  ["demo-09","DEMO: Which subject would Ameesha happily skip forever? (placeholder)",["Maths","Physics","Chemistry","All of the above"],3,"Personal","easy"],
+  ["demo-10","DEMO: Ameesha's dream travel destination is… (placeholder)",["Goa","Manali","Kerala backwaters","Japan"],3,"Favorites","medium"],
+  ["demo-11","DEMO: What happened on the group's most chaotic outing? (placeholder)",["Missed the last bus","Got locked out","Ordered 40 momos","All three, same day"],3,"Memories","hard"],
+  ["demo-12","DEMO: How does Ameesha take her notes? (placeholder)",["Colour-coded perfection","One notebook for everything","Photos of someone else's notes","Pure memory and confidence"],2,"Habits","medium"],
+  ["demo-13","DEMO: Who plans every group outing? (placeholder)",["Ameesha","The loudest person","A random poll","Nobody — chaos decides"],0,"Friend Group","easy"],
+  ["demo-14","DEMO: Ameesha's hidden talent is… (placeholder)",["Mimicry","Speed-typing","Falling asleep anywhere","Winning arguments in the shower"],2,"Funny","medium"],
+  ["demo-15","DEMO: What does Ameesha do five minutes before an exam? (placeholder)",["Calm revision","Panic-teach everyone else","Pray","Search for a pen"],1,"Expose","easy"],
+  ["demo-16","DEMO: How many times has Ameesha said 'five more minutes' this week? (placeholder)",["2","9","23","Infinity"],2,"Impossible","hard"],
+  ["demo-17","DEMO: Which season does Ameesha love most? (placeholder)",["Monsoon","Winter","Summer","Spring"],0,"Personal","easy"],
+  ["demo-18","DEMO: Ameesha's most-replayed song genre is… (placeholder)",["Bollywood hits","Lo-fi","K-pop","Old Hindi classics"],0,"Favorites","medium"],
+  ["demo-19","DEMO: What gift did the group once give Ameesha? (placeholder)",["A mug","A plant","A framed meme","Matching bracelets"],2,"Memories","medium"],
+  ["demo-20","DEMO: Ameesha's phone battery is usually at… (placeholder)",["100%, always charged","Around 50%","Below 10%, living dangerously","Phone? What phone?"],2,"Habits","easy"],
+  ["demo-21","DEMO: Who is the group's official photographer? (placeholder)",["Ameesha","The one with the iPhone","Whoever is tallest","A tripod"],1,"Friend Group","medium"],
+  ["demo-22","DEMO: Ameesha's reaction to a surprise test is… (placeholder)",["Instant laughter","Blank stare","Negotiating with the teacher","Already writing"],1,"Funny","easy"],
+  ["demo-23","DEMO: What is Ameesha's secret comfort food at 2 AM? (placeholder)",["Maggi","Biscuits and chai","Leftover biryani","Ice cream straight from the tub"],0,"Expose","hard"],
+  ["demo-24","DEMO: What was Ameesha thinking exactly one hour ago? (placeholder)",["About food","About sleep","About this game","Impossible to know"],3,"Impossible","hard"]
+].map(function(r){return{id:r[0],question:r[1],options:r[2],correctAnswer:r[3],category:r[4],difficulty:r[5],demo:true};});
+
+/* ================= Storage ================= */
+var LS = { players:"ab_players_v1", history:"ab_history_v1", questions:"ab_questions_v1",
+           groups:"ab_groups_v1", applied:"ab_applied_v1", settings:"ab_settings_v1" };
+function lsGet(key, fallback){
+  try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+var players  = lsGet(LS.players, {});
+var matchHistory = lsGet(LS.history, []);
+var customQs = lsGet(LS.questions, []);
+var groups   = lsGet(LS.groups, []);
+var applied  = lsGet(LS.applied, {});
+var settings = lsGet(LS.settings, { sound:true });
+
+function playerKey(name){ return String(name||"").trim().toLowerCase(); }
+function blankStats(name){
+  return { name:name, wins:0, losses:0, draws:0, gamesPlayed:0, totalDamage:0,
+    totalCorrect:0, totalQuestions:0, highestCombo:0, points:0,
+    currentWinStreak:0, bestWinStreak:0, upsetWins:0,
+    answerMsTotal:0, answeredCount:0, lastPlayedAt:null };
+}
+function getPlayer(name){
+  var k = playerKey(name);
+  if(!players[k]) players[k] = blankStats(name);
+  players[k].name = name;
+  return players[k];
+}
+function saveAll(){
+  lsSet(LS.players, players); lsSet(LS.history, matchHistory);
+  lsSet(LS.questions, customQs); lsSet(LS.groups, groups); lsSet(LS.applied, applied);
+}
+
+/* ================= Helpers ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function mulberry32(seed){
+  var a = seed >>> 0;
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffled(arr, rng){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j = Math.floor(rng()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+  return a;
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.add("hidden"); }, 3200);
+}
+
+/* ================= Sound (synthesised, original) ================= */
+var audioCtx = null;
+function ac(){
+  if(!settings.sound) return null;
+  if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, dur, type, vol, slideTo, delay){
+  var ctx = ac(); if(!ctx) return;
+  var t0 = ctx.currentTime + (delay||0);
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type||"sine"; o.frequency.setValueAtTime(freq, t0);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo), t0+dur);
+  g.gain.setValueAtTime(vol||0.15, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0+dur+0.02);
+}
+function noiseBurst(dur, vol, filterFreq){
+  var ctx = ac(); if(!ctx) return;
+  var n = Math.floor(ctx.sampleRate*dur);
+  var buf = ctx.createBuffer(1, n, ctx.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i=0;i<n;i++) d[i] = (Math.random()*2-1) * (1 - i/n);
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var f = ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value = filterFreq||900;
+  var g = ctx.createGain(); g.gain.value = vol||0.25;
+  src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
+}
+var SFX = {
+  click:  function(){ tone(660,.07,"triangle",.08); },
+  beep:   function(){ tone(440,.16,"square",.09); },
+  fight:  function(){ tone(880,.35,"square",.12,1320); noiseBurst(.2,.08,2400); },
+  correct:function(){ tone(784,.12,"triangle",.14); tone(1175,.18,"triangle",.14,null,.09); },
+  wrong:  function(){ tone(196,.28,"sawtooth",.10,130); },
+  punch:  function(){ noiseBurst(.14,.30,700); tone(120,.16,"sine",.30,45); },
+  kick:   function(){ noiseBurst(.18,.34,500); tone(95,.22,"sine",.36,38); },
+  special:function(){ tone(220,.5,"sawtooth",.14,880); noiseBurst(.45,.30,1600); tone(70,.5,"sine",.4,32,.08); },
+  block:  function(){ tone(320,.12,"triangle",.12,210); },
+  ko:     function(){ noiseBurst(.7,.4,420); tone(90,.9,"sine",.45,30); tone(523,.4,"square",.10,null,.15); tone(784,.6,"square",.10,null,.32); },
+  win:    function(){ [523,659,784,1047].forEach(function(f,i){ tone(f,.28,"triangle",.15,null,i*.13); }); }
+};
+function syncSoundButtons(){
+  $("btn-sound").textContent = "Sound: " + (settings.sound ? "ON" : "OFF");
+  $("btn-sound").setAttribute("aria-pressed", settings.sound ? "true" : "false");
+  $("btn-sound-game").textContent = settings.sound ? "🔊" : "🔇";
+}
+function toggleSound(){
+  settings.sound = !settings.sound; lsSet(LS.settings, settings); syncSoundButtons();
+  if(settings.sound) SFX.click();
+}
+
+/* ================= Arena rendering (canvas fighters) ================= */
+var canvas = $("arena"), ctx2d = canvas.getContext("2d");
+var W = 960, H = 540;
+var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var particles = [], floaters = [], shake = 0, flashA = 0, arenaRunning = false, arenaT = 0, lastFrame = 0;
+
+function makeFighter(side, palette){
+  return { side:side, dir: side===0 ? 1 : -1, baseX: side===0 ? 300 : 660,
+    palette:palette, state:"idle", stateStart:0, stateDur:600, flash:0 };
+}
+var fighters = [
+  makeFighter(0, { main:"#0891b2", accent:"#22d3ee", pants:"#1e3a5f", skin:"#c68642", hair:"#171321", shoe:"#f8fafc" }),
+  makeFighter(1, { main:"#be185d", accent:"#ff2e88", pants:"#3b1454", skin:"#8d5524", hair:"#0d0a18", shoe:"#ffd60a" })
+];
+function setFighterState(i, state, dur){
+  var f = fighters[i];
+  f.state = state; f.stateStart = performance.now(); f.stateDur = dur || 650;
+  if(state === "hit") f.flash = 1;
+}
+function burst(x, y, color, n, speed){
+  if(reducedMotion) n = Math.ceil(n/3);
+  for(var i=0;i<n;i++){
+    var a = Math.random()*Math.PI*2, s = (0.3+Math.random()*0.7)*(speed||7);
+    particles.push({ x:x, y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s-2.2,
+      life:1, decay:0.02+Math.random()*0.025, size:2+Math.random()*4, color:color });
+  }
+}
+function floater(x, y, text, color, big){
+  floaters.push({ x:x, y:y, text:text, color:color, life:1, big:!!big });
+}
+function drawBackground(t){
+  var g = ctx2d.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#160b38"); g.addColorStop(.55,"#241056"); g.addColorStop(1,"#0a0620");
+  ctx2d.fillStyle = g; ctx2d.fillRect(0,0,W,H);
+  // neon sign
+  ctx2d.save();
+  ctx2d.font = "900 64px Bungee, sans-serif"; ctx2d.textAlign = "center";
+  ctx2d.shadowColor = "rgba(255,46,136,.9)"; ctx2d.shadowBlur = 26;
+  ctx2d.fillStyle = "rgba(255,122,184,.20)";
+  ctx2d.fillText("AMEESHA", W/2, 108);
+  ctx2d.shadowColor = "rgba(34,211,238,.9)";
+  ctx2d.fillStyle = "rgba(103,232,249,.16)";
+  ctx2d.font = "900 34px Bungee, sans-serif";
+  ctx2d.fillText("B A T T L E", W/2, 150);
+  ctx2d.restore();
+  // crowd silhouettes
+  ctx2d.fillStyle = "rgba(10,6,32,.85)";
+  for(var i=0;i<42;i++){
+    var cx = 14 + i*23, bob = Math.sin(t/280 + i*1.7)*3;
+    ctx2d.beginPath(); ctx2d.arc(cx, 208+bob, 10, 0, Math.PI*2); ctx2d.fill();
+    ctx2d.fillRect(cx-11, 214+bob, 22, 26);
+  }
+  // spotlights
+  [[170,"rgba(34,211,238,.13)"],[790,"rgba(255,46,136,.13)"],[480,"rgba(255,214,10,.08)"]].forEach(function(s,i){
+    var sway = Math.sin(t/1400 + i*2.1)*60;
+    var grad = ctx2d.createLinearGradient(s[0],0,s[0]+sway,430);
+    grad.addColorStop(0,s[1]); grad.addColorStop(1,"rgba(0,0,0,0)");
+    ctx2d.fillStyle = grad;
+    ctx2d.beginPath();
+    ctx2d.moveTo(s[0]-16,0); ctx2d.lineTo(s[0]+16,0);
+    ctx2d.lineTo(s[0]+sway+120,440); ctx2d.lineTo(s[0]+sway-120,440);
+    ctx2d.closePath(); ctx2d.fill();
+  });
+  // floor
+  var fg = ctx2d.createLinearGradient(0,400,0,H);
+  fg.addColorStop(0,"#2b1660"); fg.addColorStop(1,"#12082e");
+  ctx2d.fillStyle = fg; ctx2d.fillRect(0,400,W,H-400);
+  ctx2d.strokeStyle = "rgba(34,211,238,.35)"; ctx2d.lineWidth = 2;
+  ctx2d.beginPath(); ctx2d.moveTo(0,400); ctx2d.lineTo(W,400); ctx2d.stroke();
+  ctx2d.strokeStyle = "rgba(124,58,237,.45)"; ctx2d.lineWidth = 1.5;
+  for(var r=0;r<6;r++){
+    var y = 414 + r*r*4.4 + r*8;
+    ctx2d.beginPath(); ctx2d.moveTo(0,y); ctx2d.lineTo(W,y); ctx2d.stroke();
+  }
+  for(var c=-8;c<=8;c++){
+    ctx2d.beginPath();
+    ctx2d.moveTo(W/2 + c*46, 400); ctx2d.lineTo(W/2 + c*150, H);
+    ctx2d.stroke();
+  }
+  // centre ring emblem
+  ctx2d.save();
+  ctx2d.strokeStyle = "rgba(255,214,10,.5)"; ctx2d.lineWidth = 3;
+  ctx2d.beginPath(); ctx2d.ellipse(W/2, 472, 150, 30, 0, 0, Math.PI*2); ctx2d.stroke();
+  ctx2d.font = "900 26px Bungee, sans-serif"; ctx2d.textAlign="center";
+  ctx2d.fillStyle = "rgba(255,214,10,.55)"; ctx2d.fillText("VS", W/2, 482);
+  ctx2d.restore();
+}
+function limb(x1,y1,x2,y2,color,width){
+  ctx2d.strokeStyle = color; ctx2d.lineWidth = width; ctx2d.lineCap = "round";
+  ctx2d.beginPath(); ctx2d.moveTo(x1,y1); ctx2d.lineTo(x2,y2); ctx2d.stroke();
+}
+function drawFighter(f, t){
+  var p = Math.min(1, (t - f.stateStart) / f.stateDur);
+  var s = Math.sin(p * Math.PI);            // out-and-back envelope
+  var idle = Math.sin(t/300 + f.side*2.4);
+  var x = f.baseX, groundY = 468, bob = idle*4, lean = f.dir*0.06, crouch = 0;
+  var armF = {a:-0.5, len:52}, armB = {a:-0.9, len:48};   // angles from shoulder (rad, dir-relative)
+  var legF = {a:0.42, len:86}, legB = {a:-0.46, len:86};
+  var armsUp = false, fallen = 0, aura = 0;
+
+  switch(f.state){
+    case "punch": x += f.dir*86*s; lean += f.dir*0.34*s;
+      armF = {a:-1.52, len:52+58*s}; armB = {a:-0.25, len:44}; break;
+    case "kick": x += f.dir*70*s; lean -= f.dir*0.22*s;
+      legF = {a:-1.25*s+0.42*(1-s), len:86+34*s}; armF={a:-2.2,len:48}; armB={a:0.5,len:46}; break;
+    case "heavy": x += f.dir*56*s; crouch = 16*Math.sin(Math.min(1,p*1.6)*Math.PI);
+      armF={a:-1.5,len:52+40*s}; armB={a:-1.5,len:48+40*s}; aura = s; break;
+    case "special": x += f.dir*44*s; crouch = 10*s; aura = 0.6+0.4*Math.sin(t/40);
+      armF={a:-1.55,len:96}; armB={a:-1.45,len:92}; break;
+    case "hit": x -= f.dir*42*s; lean -= f.dir*0.42*s; bob -= 8*s;
+      armF={a:-2.6,len:50}; armB={a:0.9,len:46}; legF={a:0.7,len:84}; legB={a:-0.2,len:84}; break;
+    case "block": crouch = 12*s; lean -= f.dir*0.1*s;
+      armF={a:-1.35,len:44}; armB={a:-1.7,len:42}; break;
+    case "victory": bob = -Math.abs(Math.sin(t/190))*30; armsUp = true;
+      legF={a:0.3,len:86}; legB={a:-0.3,len:86}; break;
+    case "defeat": fallen = Math.min(1, p*1.4); break;
+    default: // idle guard bounce
+      armF = {a:-0.55+idle*0.14, len:52}; armB = {a:-0.95-idle*0.14, len:48};
+      legF = {a:0.42+idle*0.05, len:86}; legB = {a:-0.46-idle*0.05, len:86};
+  }
+  if(f.state !== "idle" && p >= 1 && f.state !== "victory" && f.state !== "defeat"){
+    f.state = "idle";
+  }
+  var hipY = groundY - 92 + crouch + bob;
+  var shoulderY = hipY - 74;
+  var shoulderX = x + Math.sin(lean)*74;
+  var headX = x + Math.sin(lean)*104, headY = hipY - 106 + crouch*0.4;
+
+  // shadow
+  ctx2d.fillStyle = "rgba(0,0,0,.45)";
+  ctx2d.beginPath(); ctx2d.ellipse(x, groundY+16, 74 - Math.max(0,-bob), 13, 0, 0, Math.PI*2); ctx2d.fill();
+
+  ctx2d.save();
+  ctx2d.translate(x, groundY+10); ctx2d.scale(1.22,1.22); ctx2d.translate(-x, -(groundY+10));
+  if(fallen > 0){
+    ctx2d.translate(x, groundY+8);
+    ctx2d.rotate(-f.dir * fallen * 1.42);
+    ctx2d.translate(-x, -(groundY+8));
+  }
+  if(aura > 0){
+    var ag = ctx2d.createRadialGradient(x, hipY-50, 8, x, hipY-50, 130);
+    ag.addColorStop(0, "rgba(255,214,10,"+(0.5*aura)+")");
+    ag.addColorStop(1, "rgba(255,46,136,0)");
+    ctx2d.fillStyle = ag;
+    ctx2d.beginPath(); ctx2d.arc(x, hipY-50, 130, 0, Math.PI*2); ctx2d.fill();
+  }
+  var pal = f.palette;
+  var flash = f.flash > 0.02;
+  var main = flash ? "#ffffff" : pal.main, accent = flash ? "#ffd6dd" : pal.accent;
+  f.flash *= 0.86;
+
+  function joint(ox, oy, ang, len){
+    // ang measured from straight-down, rotated toward facing dir
+    return [ox + Math.sin(ang)*f.dir*len, oy + Math.cos(ang)*len];
+  }
+  // back leg, back arm (darker)
+  var kneeB = joint(x, hipY, legB.a*0.55, legB.len*0.55);
+  var footB = joint(kneeB[0], kneeB[1], legB.a, legB.len*0.52);
+  limb(x, hipY, kneeB[0], kneeB[1], pal.pants, 21);
+  limb(kneeB[0], kneeB[1], footB[0], footB[1], pal.pants, 17);
+  var elbowB = joint(shoulderX, shoulderY, armB.a*0.6, armB.len*0.55);
+  var handB = armsUp ? [shoulderX - f.dir*34, shoulderY-78] : joint(elbowB[0], elbowB[1], armB.a, armB.len*0.55);
+  if(armsUp) elbowB = [shoulderX - f.dir*30, shoulderY-38];
+  limb(shoulderX, shoulderY, elbowB[0], elbowB[1], main, 17);
+  limb(elbowB[0], elbowB[1], handB[0], handB[1], pal.skin, 14);
+
+  // torso
+  ctx2d.save();
+  ctx2d.translate(x, hipY); ctx2d.rotate(lean);
+  var tg = ctx2d.createLinearGradient(0,-84,0,6);
+  tg.addColorStop(0, accent); tg.addColorStop(1, main);
+  ctx2d.fillStyle = tg;
+  ctx2d.beginPath();
+  if(ctx2d.roundRect) ctx2d.roundRect(-27,-86,54,94,20); else ctx2d.rect(-27,-86,54,94);
+  ctx2d.fill();
+  ctx2d.fillStyle = "rgba(255,255,255,.9)";
+  ctx2d.fillRect(-27,-16,54,9); // belt stripe
+  ctx2d.restore();
+
+  // front leg
+  var kneeF = joint(x, hipY, legF.a*0.55, legF.len*0.55);
+  var footF = joint(kneeF[0], kneeF[1], legF.a, legF.len*0.52);
+  limb(x, hipY, kneeF[0], kneeF[1], pal.pants, 22);
+  limb(kneeF[0], kneeF[1], footF[0], footF[1], pal.pants, 18);
+  // shoes
+  [footF, footB].forEach(function(ft){
+    ctx2d.fillStyle = pal.shoe;
+    ctx2d.beginPath(); ctx2d.ellipse(ft[0]+f.dir*7, ft[1]+3, 15, 7, 0, 0, Math.PI*2); ctx2d.fill();
+  });
+  // front arm + glove
+  var elbowF = joint(shoulderX, shoulderY, armF.a*0.6, armF.len*0.55);
+  var handF = armsUp ? [shoulderX + f.dir*36, shoulderY-84] : joint(elbowF[0], elbowF[1], armF.a, armF.len*0.55);
+  if(armsUp) elbowF = [shoulderX + f.dir*32, shoulderY-42];
+  limb(shoulderX, shoulderY, elbowF[0], elbowF[1], main, 18);
+  limb(elbowF[0], elbowF[1], handF[0], handF[1], pal.skin, 15);
+  [handF, handB].forEach(function(hd){
+    ctx2d.fillStyle = accent;
+    ctx2d.beginPath(); ctx2d.arc(hd[0], hd[1], 15, 0, Math.PI*2); ctx2d.fill();
+    ctx2d.strokeStyle = "rgba(255,255,255,.75)"; ctx2d.lineWidth = 3;
+    ctx2d.beginPath(); ctx2d.arc(hd[0], hd[1], 15, Math.PI*0.9, Math.PI*1.7); ctx2d.stroke();
+  });
+  // block shield
+  if(f.state === "block"){
+    ctx2d.strokeStyle = "rgba(103,232,249,"+(0.35+0.5*s)+")"; ctx2d.lineWidth = 6;
+    ctx2d.beginPath();
+    ctx2d.arc(x + f.dir*34, hipY-52, 74, f.dir>0?-1.15:Math.PI-1.15, f.dir>0?1.15:Math.PI+1.15, f.dir<0);
+    ctx2d.stroke();
+  }
+  // head
+  ctx2d.fillStyle = pal.skin;
+  ctx2d.beginPath(); ctx2d.arc(headX, headY, 27, 0, Math.PI*2); ctx2d.fill();
+  // hair
+  ctx2d.fillStyle = pal.hair;
+  ctx2d.beginPath(); ctx2d.arc(headX - f.dir*3, headY-7, 27, Math.PI*0.95, Math.PI*2.05); ctx2d.fill();
+  ctx2d.beginPath(); ctx2d.ellipse(headX - f.dir*16, headY+6, 9, 20, f.dir*0.25, 0, Math.PI*2); ctx2d.fill();
+  // headband
+  ctx2d.fillStyle = accent;
+  ctx2d.save(); ctx2d.translate(headX, headY-13); ctx2d.rotate(f.dir*0.08);
+  ctx2d.fillRect(-27,-6,54,11); ctx2d.restore();
+  var tailWave = Math.sin(t/160 + f.side)*7;
+  ctx2d.strokeStyle = accent; ctx2d.lineWidth = 7; ctx2d.lineCap="round";
+  ctx2d.beginPath();
+  ctx2d.moveTo(headX - f.dir*26, headY-12);
+  ctx2d.quadraticCurveTo(headX - f.dir*52, headY-4+tailWave, headX - f.dir*64, headY+14+tailWave);
+  ctx2d.stroke();
+  // face
+  ctx2d.fillStyle = "#171321";
+  if(f.state === "defeat"){
+    ctx2d.font = "900 17px Outfit, sans-serif"; ctx2d.textAlign="center";
+    ctx2d.fillText("×", headX + f.dir*11, headY+4);
+  } else {
+    ctx2d.beginPath(); ctx2d.arc(headX + f.dir*12, headY-1, 3.4, 0, Math.PI*2); ctx2d.fill();
+    ctx2d.strokeStyle = "#171321"; ctx2d.lineWidth = 3;
+    ctx2d.beginPath();
+    ctx2d.moveTo(headX + f.dir*5, headY-11); ctx2d.lineTo(headX + f.dir*18, headY-7);
+    ctx2d.stroke(); // determined brow
+    ctx2d.beginPath();
+    if(f.state === "victory") ctx2d.arc(headX + f.dir*9, headY+8, 8, 0.1, Math.PI-0.4);
+    else { ctx2d.moveTo(headX + f.dir*6, headY+13); ctx2d.lineTo(headX + f.dir*17, headY+11); }
+    ctx2d.stroke();
+  }
+  ctx2d.restore();
+  return { x:x, y:hipY-56, handF:handF, footF:footF };
+}
+function arenaLoop(t){
+  if(!arenaRunning) return;
+  requestAnimationFrame(arenaLoop);
+  var dt = Math.min(50, t - (lastFrame||t)); lastFrame = t; arenaT = t;
+  ctx2d.save();
+  if(shake > 0.3 && !reducedMotion){
+    ctx2d.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake*0.7);
+    shake *= 0.86;
+  } else shake = 0;
+  drawBackground(t);
+  drawFighter(fighters[0], t);
+  drawFighter(fighters[1], t);
+  // particles
+  particles = particles.filter(function(pt){ return pt.life > 0; });
+  particles.forEach(function(pt){
+    pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.28; pt.life -= pt.decay;
+    ctx2d.globalAlpha = Math.max(0, pt.life);
+    ctx2d.fillStyle = pt.color;
+    ctx2d.beginPath(); ctx2d.arc(pt.x, pt.y, pt.size*pt.life+0.6, 0, Math.PI*2); ctx2d.fill();
+  });
+  ctx2d.globalAlpha = 1;
+  // floating damage numbers
+  floaters = floaters.filter(function(fl){ return fl.life > 0; });
+  floaters.forEach(function(fl){
+    fl.y -= dt*0.055; fl.life -= dt/1150;
+    ctx2d.globalAlpha = Math.max(0, Math.min(1, fl.life*1.6));
+    ctx2d.font = "900 " + (fl.big?54:38) + "px Bungee, sans-serif";
+    ctx2d.textAlign = "center";
+    ctx2d.lineWidth = 7; ctx2d.strokeStyle = "rgba(10,6,32,.9)";
+    ctx2d.strokeText(fl.text, fl.x, fl.y);
+    ctx2d.fillStyle = fl.color; ctx2d.fillText(fl.text, fl.x, fl.y);
+  });
+  ctx2d.globalAlpha = 1;
+  if(flashA > 0.01){
+    ctx2d.fillStyle = "rgba(255,255,255,"+flashA+")";
+    ctx2d.fillRect(-30,-30,W+60,H+60);
+    flashA *= 0.8;
+  }
+  ctx2d.restore();
+}
+function startArena(){
+  if(arenaRunning) return;
+  arenaRunning = true; lastFrame = 0;
+  requestAnimationFrame(arenaLoop);
+}
+function stopArena(){ arenaRunning = false; }
+</script>
+<script>
+/* ================= Game state & UI ================= */
+var ui = { mode:"bot", diff:"medium" };
+var match = null, matchToken = 0, currentAsk = null;
+
+function showView(id){
+  ["view-menu","view-game","view-board","view-history","view-editor"].forEach(function(v){
+    $(v).classList.toggle("hidden", v !== id);
+  });
+  window.scrollTo(0,0);
+}
+function accuracyOf(p){ return p.totalQuestions ? Math.round(p.totalCorrect/p.totalQuestions*100) : 0; }
+function winRateOf(p){ return p.gamesPlayed ? Math.round(p.wins/p.gamesPlayed*100) : 0; }
+function sortedPlayers(list){
+  return list.slice().sort(function(a,b){
+    return b.points-a.points || b.wins-a.wins || a.name.localeCompare(b.name);
+  });
+}
+function rankOf(key){
+  var arr = sortedPlayers(Object.keys(players).map(function(k){return players[k];}));
+  for(var i=0;i<arr.length;i++) if(playerKey(arr[i].name)===key) return i+1;
+  return arr.length+1;
+}
+function computeTitles(){
+  var keys = Object.keys(players), titles = {};
+  function award(label, candidates, scoreFn, lowerBetter){
+    var best = null, bestScore = null;
+    candidates.forEach(function(k){
+      var s = scoreFn(players[k]);
+      if(s===null || s===undefined) return;
+      if(bestScore===null || (lowerBetter ? s<bestScore : s>bestScore)){ bestScore=s; best=[k]; }
+      else if(s===bestScore) best.push(k);
+    });
+    if(best && (lowerBetter || bestScore>0)) best.forEach(function(k){
+      (titles[k] = titles[k]||[]).push(label);
+    });
+  }
+  award("🧠 AMEESHA EXPERT", keys.filter(function(k){return players[k].totalQuestions>=30;}),
+        function(p){return accuracyOf(p);});
+  award("💥 DAMAGE DEALER", keys, function(p){return p.totalDamage;});
+  award("🔥 UNSTOPPABLE", keys, function(p){return p.bestWinStreak;});
+  award("⚡ SPEED DEMON", keys.filter(function(k){return players[k].answeredCount>=20;}),
+        function(p){return Math.round(p.answerMsTotal/p.answeredCount);}, true);
+  award("💀 FINAL BOSS", keys, function(p){return p.wins;});
+  award("😂 CHAOS AGENT", keys, function(p){return p.upsetWins;});
+  return titles;
+}
+
+/* ---------- Menu rendering ---------- */
+function currentP1Name(){ return ($("name-p1").value||"").trim() || "Player 1"; }
+function renderMenu(){
+  var name = currentP1Name(), p = players[playerKey(name)] || blankStats(name);
+  $("profile-title").textContent = name + "'s profile";
+  $("profile-sub").textContent = p.gamesPlayed
+    ? "Rank #" + rankOf(playerKey(name)) + " on this device · last played " +
+      (p.lastPlayedAt ? new Date(p.lastPlayedAt).toLocaleDateString() : "—")
+    : "No matches yet. Your stats will be saved on this device.";
+  var stats = [
+    [p.points,"Points"],[p.wins+"–"+p.losses,"Wins–Losses"],[winRateOf(p)+"%","Win rate"],
+    [accuracyOf(p)+"%","Accuracy"],[p.highestCombo,"Best combo"],[p.currentWinStreak,"Win streak"]
+  ];
+  $("profile-stats").innerHTML = stats.map(function(s){
+    return '<div class="stat"><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></div>';
+  }).join("");
+  var titles = computeTitles()[playerKey(name)] || [];
+  $("profile-titles").innerHTML = titles.map(function(t){
+    return '<span class="title-chip">'+esc(t)+'</span>';
+  }).join("");
+  var top = sortedPlayers(Object.keys(players).map(function(k){return players[k];})).slice(0,5);
+  $("mini-board").innerHTML = top.length ? top.map(function(pl,i){
+    var medal = ["🥇","🥈","🥉"][i] || ("#"+(i+1));
+    return '<div class="row" style="padding:7px 0;border-bottom:1px solid #2a1d57">'+
+      '<span style="flex:0 0 44px">'+medal+'</span>'+
+      '<b style="flex:1">'+esc(pl.name)+'</b>'+
+      '<span class="muted small">'+pl.wins+'W · '+accuracyOf(pl)+'% acc</span>'+
+      '<b style="flex:0 0 auto;color:var(--yellow)">'+pl.points+' pts</b></div>';
+  }).join("") : '<p class="muted small">No fighters yet — play a match to start the leaderboard.</p>';
+  var n = customQs.length;
+  $("demo-notice").innerHTML = n
+    ? "<b>"+n+" real Ameesha question"+(n===1?"":"s")+" saved.</b> Demo questions are placeholders and stay labelled DEMO in matches."
+    : "<b>Demo questions are placeholders</b>, not real facts about Ameesha. Add the real ones in the Question Editor and they will be used in matches.";
+  syncModeUI();
+}
+function syncModeUI(){
+  document.querySelectorAll("#mode-seg button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.mode===ui.mode ? "true":"false");
+  });
+  document.querySelectorAll("#diff-seg button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.diff===ui.diff ? "true":"false");
+  });
+  $("difficulty-block").classList.toggle("hidden", ui.mode==="pass");
+  $("challenge-block").classList.toggle("hidden", ui.mode!=="challenge");
+  $("name-p2").disabled = ui.mode!=="pass";
+  $("name-p2").placeholder = ui.mode==="pass" ? "Player 2" : "Bot rival";
+  $("btn-fight").textContent =
+    ui.mode==="pass" ? "START 2P BATTLE" :
+    ui.mode==="challenge" ? "CREATE CHALLENGE" : "FIGHT!";
+  $("mode-hint").textContent =
+    ui.mode==="bot" ? "You vs the bot. Same question, 5 seconds, speed = damage." :
+    ui.mode==="pass" ? "Two players, one device. Answers lock in secretly, then both fighters strike." :
+    "Play a seeded bot match and get a challenge code with your score for a friend to beat.";
+}
+
+/* ---------- Question pool ---------- */
+function validQuestion(q){
+  return q && typeof q.question==="string" && q.question.trim().length>=4 &&
+    Array.isArray(q.options) && q.options.length===4 &&
+    q.options.every(function(o){return typeof o==="string" && o.trim().length>0;}) &&
+    Number.isInteger(q.correctAnswer) && q.correctAnswer>=0 && q.correctAnswer<4 &&
+    CATEGORIES.indexOf(q.category)>=0 &&
+    ["easy","medium","hard"].indexOf(q.difficulty)>=0;
+}
+function buildPool(qset){
+  var custom = customQs.filter(validQuestion);
+  if(qset==="custom"){
+    if(custom.length>=4) return { pool:custom, note:null };
+    return { pool:custom.concat(DEMO_QUESTIONS),
+      note:"Only "+custom.length+" custom question(s) saved, so demo questions filled the match. Add more in the editor." };
+  }
+  if(qset==="demo") return { pool:DEMO_QUESTIONS.slice(), note:null };
+  return { pool:custom.concat(DEMO_QUESTIONS), note:null };
+}
+function pickQuestions(pool, rng, count){
+  var out = [], guard = 0;
+  while(out.length < count && guard++ < 20){
+    var batch = shuffled(pool, rng);
+    for(var i=0;i<batch.length && out.length<count;i++){
+      if(out.length && batch[i].id === out[out.length-1].id && batch.length>1) continue;
+      out.push(batch[i]);
+    }
+  }
+  return out;
+}
+function prepareQuestion(q, rng){
+  var order = shuffled([0,1,2,3], rng);
+  return { id:q.id, question:q.question, category:q.category, difficulty:q.difficulty,
+    demo:!!q.demo, options:order.map(function(i){return q.options[i];}),
+    correctAnswer:order.indexOf(q.correctAnswer) };
+}
+
+/* ---------- Combat math (pure) ---------- */
+function calcDamage(correct, ms, streakBefore){
+  if(!correct) return { damage:0, tier:"none", label:"No attack" };
+  var streakAfter = streakBefore + 1, fast = ms < CONFIG.fastMs;
+  if(streakAfter % 5 === 0) return { damage:CONFIG.damage.special, tier:"special", label:"SPECIAL ATTACK!" };
+  if(streakAfter % 3 === 0) return { damage:CONFIG.damage.combo, tier:"combo", label:"COMBO ATTACK!" };
+  if(fast && streakBefore >= 2) return { damage:CONFIG.damage.critical, tier:"critical", label:"CRITICAL HIT!" };
+  if(fast) return { damage:CONFIG.damage.fast, tier:"fast", label:"Fast strike!" };
+  return { damage:CONFIG.damage.normal, tier:"normal", label:"Clean hit!" };
+}
+function tierState(tier){
+  return tier==="special" ? "special" : tier==="combo" ? "kick" :
+         tier==="critical" ? "heavy" : "punch";
+}
+
+/* ---------- Match setup ---------- */
+function botName(){ return "Robo-Rival · " + CONFIG.bot[ui.diff].label; }
+function startMatch(opts){
+  opts = opts || {};
+  var p1Name = currentP1Name();
+  var mode = opts.mode || (ui.mode==="pass" ? "pass" : ui.mode==="challenge" ? "challenge-create" : "bot");
+  var isPass = mode==="pass";
+  var p2Name = isPass ? (($("name-p2").value||"").trim() || "Player 2") : botName();
+  if(isPass && playerKey(p1Name)===playerKey(p2Name)){
+    toast("Give the two fighters different names."); return;
+  }
+  settings.names = { p1:p1Name, p2:$("name-p2").value };
+  settings.mode = ui.mode; settings.diff = ui.diff; settings.qset = $("qset").value;
+  lsSet(LS.settings, settings);
+
+  var seed = opts.seed != null ? opts.seed : Math.floor(Math.random()*1e9);
+  var rng = mulberry32(seed), botRng = mulberry32(seed ^ 0x9e3779b9);
+  var questions;
+  if(opts.questionIds && opts.questionIds.length){
+    var byId = {};
+    DEMO_QUESTIONS.concat(customQs.filter(validQuestion)).forEach(function(q){ byId[q.id]=q; });
+    var seq = opts.questionIds.map(function(id){ return byId[id]; }).filter(Boolean);
+    if(seq.length < CONFIG.maxQuestions){
+      seq = seq.concat(pickQuestions(DEMO_QUESTIONS, rng, CONFIG.maxQuestions - seq.length));
+    }
+    questions = seq.slice(0, CONFIG.maxQuestions).map(function(q){ return prepareQuestion(q, rng); });
+  } else {
+    var built = mode==="challenge-create"
+      ? { pool:DEMO_QUESTIONS.slice(), note:"Challenge matches use the demo set so your friend gets the exact same questions." }
+      : buildPool($("qset").value);
+    if(built.note) toast(built.note);
+    questions = pickQuestions(built.pool, rng, CONFIG.maxQuestions)
+      .map(function(q){ return prepareQuestion(q, rng); });
+  }
+
+  matchToken++;
+  match = {
+    id:"m"+Date.now()+"-"+seed, token:matchToken, mode:mode, diff:ui.diff, seed:seed,
+    rng:rng, botRng:botRng, questions:questions, qIndex:0,
+    startedAt:Date.now(), challenge:opts.challenge || null, over:false, roundsPlayed:0,
+    players:[0,1].map(function(i){
+      return { name:i===0?p1Name:p2Name, isBot:!isPass && i===1, hp:CONFIG.startHP,
+        streak:0, bestStreak:0, correct:0, wrong:0, fast:0, damageDealt:0,
+        answerMsTotal:0, answered:0 };
+    })
+  };
+  fighters[0].state = "idle"; fighters[1].state = "idle";
+  particles = []; floaters = []; shake = 0;
+  $("gameover").classList.add("hidden");
+  $("qcard").classList.remove("hidden");
+  $("question-text").textContent = "Get ready…";
+  $("options").innerHTML = "";
+  $("result-banner").innerHTML = "";
+  $("turn-pill").textContent = "Get ready";
+  $("cat-pill").textContent = "Category";
+  $("diff-pill").textContent = "—";
+  $("demo-pill").classList.add("hidden");
+  setTimerUI(CONFIG.questionMs);
+  $("hp-name-p1").textContent = p1Name;
+  $("hp-name-p2").textContent = p2Name;
+  $("mode-label").textContent =
+    mode==="pass" ? "Pass-and-play · same device" :
+    mode==="challenge-create" ? "Challenge run · beat the bot, set the target" :
+    mode==="challenge-join" ? "Challenge · beat " + match.challenge.name + "'s " + match.challenge.target + " pts" :
+    "Vs Bot · " + CONFIG.bot[ui.diff].label;
+  updateHUD();
+  showView("view-game");
+  startArena();
+  runMatch(match.token);
+}
+function updateHUD(){
+  if(!match) return;
+  match.players.forEach(function(p,i){
+    var pct = Math.max(0, p.hp) + "%";
+    $("fill-p"+(i+1)).style.width = pct;
+    $("ghost-p"+(i+1)).style.width = pct;
+    $("hpnum-p"+(i+1)).textContent = Math.max(0,p.hp) + " HP";
+    $("meta-p"+(i+1)).innerHTML =
+      (p.streak>=2 ? '<span class="combo">🔥 STREAK x'+p.streak+'</span> · ' : "") +
+      p.correct + " correct · " + p.damageDealt + " dmg";
+  });
+  $("round-num").textContent = Math.min(match.qIndex+1, CONFIG.maxQuestions) + " / " + CONFIG.maxQuestions;
+}
+
+/* ---------- Overlay helpers ---------- */
+function showOverlay(word, text, btnText){
+  var ov = $("arena-overlay"), w = $("overlay-word");
+  w.textContent = word;
+  w.className = "big-word" + (word==="K.O." ? " ko" : "");
+  void w.offsetWidth; w.classList.add("pop");
+  $("overlay-text").textContent = text || "";
+  var btn = $("overlay-btn");
+  if(btnText){ btn.textContent = btnText; btn.classList.remove("hidden"); }
+  else btn.classList.add("hidden");
+  ov.classList.remove("hidden");
+}
+function hideOverlay(){ $("arena-overlay").classList.add("hidden"); }
+function overlayButton(){
+  return new Promise(function(resolve){
+    $("overlay-btn").onclick = function(){ SFX.click(); resolve(); };
+  });
+}
+async function countdown(token){
+  var words = ["3","2","1","FIGHT!"];
+  for(var i=0;i<words.length;i++){
+    if(token!==matchToken) return;
+    showOverlay(words[i], i===3 ? "" : "Same question. 5 seconds. Fast answers hit harder.");
+    if(i===3) SFX.fight(); else SFX.beep();
+    await sleep(i===3 ? 620 : 680);
+  }
+  hideOverlay();
+}
+
+/* ---------- Answer capture ---------- */
+function renderQuestion(q){
+  $("cat-pill").textContent = q.category;
+  $("diff-pill").textContent = q.difficulty.charAt(0).toUpperCase()+q.difficulty.slice(1);
+  $("demo-pill").classList.toggle("hidden", !q.demo);
+  $("question-text").textContent = q.question;
+  $("result-banner").innerHTML = "";
+  renderOptions(q);
+}
+function renderOptions(q){
+  var box = $("options"); box.innerHTML = "";
+  q.options.forEach(function(opt,i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.disabled = true;
+    b.innerHTML = '<span class="key">'+(i+1)+'</span><span>'+esc(opt)+'</span>';
+    b.addEventListener("click", function(){ if(currentAsk) currentAsk.pick(i); });
+    box.appendChild(b);
+  });
+}
+function setTimerUI(remainMs){
+  var pct = Math.max(0, remainMs/CONFIG.questionMs*100);
+  var fill = $("timer-fill");
+  fill.style.width = pct + "%";
+  fill.className = remainMs < 1500 ? "low" : "";
+  $("timer-num").textContent = (Math.max(0,remainMs)/1000).toFixed(1) + "s";
+}
+function askPlayer(playerIdx, q){
+  return new Promise(function(resolve){
+    var p = match.players[playerIdx];
+    var pill = $("turn-pill");
+    pill.className = "pill turn" + (playerIdx===1 ? " p2" : "");
+    pill.textContent = match.mode==="pass"
+      ? p.name + " — answer now!"
+      : "Your answer — tap fast for bonus damage!";
+    renderOptions(q);
+    var buttons = Array.prototype.slice.call($("options").children);
+    buttons.forEach(function(b){ b.disabled = false; });
+    var start = performance.now(), done = false;
+    setTimerUI(CONFIG.questionMs);
+    var timer = setInterval(function(){
+      var remain = CONFIG.questionMs - (performance.now()-start);
+      setTimerUI(remain);
+      if(remain <= 0) finish(-1);
+    }, 40);
+    function finish(choice){
+      if(done) return; done = true;
+      clearInterval(timer);
+      var ms = Math.min(CONFIG.questionMs, Math.round(performance.now()-start));
+      buttons.forEach(function(b){ b.disabled = true; });
+      if(choice >= 0){
+        buttons[choice].style.borderColor = playerIdx===0 ? "var(--cyan)" : "var(--pink)";
+        buttons[choice].style.background = playerIdx===0 ? "rgba(34,211,238,.14)" : "rgba(255,46,136,.14)";
+      }
+      currentAsk = null;
+      resolve({ choice:choice, ms:choice<0 ? CONFIG.questionMs : ms });
+    }
+    currentAsk = { pick:finish, playerIdx:playerIdx };
+  });
+}
+function botAnswer(q){
+  var cfg = CONFIG.bot[match.diff], rng = match.botRng;
+  var correct = rng() < cfg.accuracy;
+  var ms = Math.round(cfg.minMs + rng()*(cfg.maxMs-cfg.minMs));
+  var choice;
+  if(correct) choice = q.correctAnswer;
+  else {
+    var wrong = [0,1,2,3].filter(function(i){ return i!==q.correctAnswer; });
+    choice = wrong[Math.floor(rng()*wrong.length)];
+  }
+  return { choice:choice, ms:ms };
+}
+function revealOptions(q, answers){
+  var buttons = Array.prototype.slice.call($("options").children);
+  buttons.forEach(function(b,i){
+    b.disabled = true; b.style.borderColor = ""; b.style.background = "";
+    if(i === q.correctAnswer) b.classList.add("correct");
+  });
+  answers.forEach(function(ans, pi){
+    if(ans.choice < 0) return;
+    var b = buttons[ans.choice];
+    if(ans.choice !== q.correctAnswer) b.classList.add("wrong");
+    var chip = document.createElement("span");
+    chip.className = "pick" + (pi===1 ? " p2" : "");
+    chip.textContent = match.mode==="pass" ? "P"+(pi+1) : (pi===0 ? "YOU" : "BOT");
+    b.appendChild(chip);
+  });
+}
+
+/* ---------- Match loop ---------- */
+async function runMatch(token){
+  await countdown(token);
+  while(token===matchToken && !match.over && match.qIndex < match.questions.length){
+    await playRound(token);
+    match.qIndex++;
+  }
+  if(token===matchToken && match && !match.ended) await endMatch(token);
+}
+async function playRound(token){
+  var q = match.questions[match.qIndex];
+  updateHUD();
+  renderQuestion(q);
+  setTimerUI(CONFIG.questionMs);
+  var answers;
+  if(match.mode === "pass"){
+    var a1 = await askPlayer(0, q);
+    if(token!==matchToken) return;
+    showOverlay("PASS", "Answer locked and hidden. Pass the device to " + match.players[1].name + ".",
+      "I'm " + match.players[1].name + " — ready");
+    await overlayButton();
+    if(token!==matchToken) return;
+    hideOverlay();
+    var a2 = await askPlayer(1, q);
+    if(token!==matchToken) return;
+    answers = [a1, a2];
+  } else {
+    var botAns = botAnswer(q);
+    var myAns = await askPlayer(0, q);
+    if(token!==matchToken) return;
+    $("turn-pill").textContent = "Locked in! Waiting for Robo-Rival…";
+    var wait = Math.max(280, Math.min(1400, botAns.ms - myAns.ms));
+    await sleep(wait);
+    if(token!==matchToken) return;
+    answers = [myAns, botAns];
+  }
+  await resolveRound(token, q, answers);
+}
+async function resolveRound(token, q, answers){
+  match.roundsPlayed++;
+  revealOptions(q, answers);
+  var results = answers.map(function(ans, i){
+    var p = match.players[i];
+    var correct = ans.choice === q.correctAnswer;
+    var calc = calcDamage(correct, ans.ms, p.streak);
+    return { correct:correct, ms:ans.ms, choice:ans.choice,
+             damage:calc.damage, tier:calc.tier, label:calc.label, streakBefore:p.streak };
+  });
+  results.forEach(function(r,i){
+    var p = match.players[i];
+    if(r.correct){
+      p.correct++; p.streak++; p.bestStreak = Math.max(p.bestStreak, p.streak);
+      if(r.ms < CONFIG.fastMs) p.fast++;
+      p.damageDealt += r.damage;
+    } else { p.wrong++; p.streak = 0; }
+    if(r.choice >= 0){ p.answered++; p.answerMsTotal += r.ms; }
+  });
+  // apply damage simultaneously
+  match.players[0].hp = Math.max(0, match.players[0].hp - results[1].damage);
+  match.players[1].hp = Math.max(0, match.players[1].hp - results[0].damage);
+
+  var anyAttack = results[0].damage>0 || results[1].damage>0;
+  if(!anyAttack){
+    setFighterState(0,"block",800); setFighterState(1,"block",800);
+    SFX.block();
+  } else {
+    results.forEach(function(r,i){
+      if(r.damage>0) setFighterState(i, tierState(r.tier), r.tier==="special"?950:720);
+    });
+    if(results.some(function(r){return r.tier==="special";})) SFX.special();
+    else if(results.some(function(r){return r.tier==="combo"||r.tier==="critical";})) SFX.kick();
+    else SFX.punch();
+    await sleep(240);
+    if(token!==matchToken) return;
+    results.forEach(function(r,i){
+      if(r.damage>0){
+        var d = 1-i, f = fighters[d];
+        setFighterState(d,"hit",700);
+        burst(f.baseX, 356, i===0 ? "#67e8f9" : "#ff7ab8", r.damage>=25?34:20, r.damage>=25?10:7);
+        burst(f.baseX, 356, "#ffd60a", 10, 6);
+        floater(f.baseX, 268, "-"+r.damage, r.damage>=25 ? "#ffd60a" : "#ffffff", r.damage>=25);
+        if(r.tier==="combo"||r.tier==="special")
+          floater(fighters[i].baseX, 210, r.tier==="special"?"SPECIAL!":"COMBO!", "#ff2e88", true);
+      }
+    });
+    shake = Math.max(results[0].damage, results[1].damage) >= 25 ? 16 : 9;
+    if(results.some(function(r){return r.tier==="special";})) flashA = 0.35;
+  }
+  if(results[0].correct && !results[1].correct) SFX.correct();
+  else if(!results[0].correct && match.mode!=="pass") SFX.wrong();
+
+  var names = match.players.map(function(p){return p.name;});
+  var headline, subParts = results.map(function(r,i){
+    return names[i] + (r.choice<0 ? " timed out" :
+      r.correct ? " correct in "+(r.ms/1000).toFixed(1)+"s" : " wrong");
+  });
+  if(!anyAttack) headline = "NO DAMAGE — BOTH BLOCKED!";
+  else if(results[0].damage>0 && results[1].damage>0) headline = "DOUBLE STRIKE!";
+  else {
+    var w = results[0].damage>0 ? 0 : 1;
+    headline = names[w].toUpperCase() + " — " + results[w].label.toUpperCase() +
+      " -" + results[1-w].damage + " HP";
+  }
+  $("result-banner").innerHTML = esc(headline) +
+    '<span class="sub">'+esc(subParts.join(" · "))+'</span>';
+  $("turn-pill").textContent = "Round resolved";
+  updateHUD();
+  await sleep(1650);
+  if(match.players[0].hp<=0 || match.players[1].hp<=0) match.over = true;
+}
+
+/* ---------- Match end, points, history ---------- */
+function challengeScore(){ return match.players[0].damageDealt + match.players[0].hp; }
+function applyResults(winnerIdx){
+  if(applied[match.id]) return null;
+  applied[match.id] = true;
+  var rounds = match.roundsPlayed;
+  var pointsBefore = match.players.map(function(p){
+    return p.isBot ? 0 : (players[playerKey(p.name)]||blankStats(p.name)).points;
+  });
+  var rankBefore = rankOf(playerKey(match.players[0].name));
+  var earned = [0,0];
+  match.players.forEach(function(p,i){
+    if(p.isBot) return;
+    var prof = getPlayer(p.name);
+    var isWin = winnerIdx===i, isDraw = winnerIdx===-1;
+    var newStreak = isWin ? prof.currentWinStreak+1 : isDraw ? prof.currentWinStreak : 0;
+    var pts = (isWin ? CONFIG.points.win : isDraw ? CONFIG.points.draw : CONFIG.points.loss)
+      + p.fast * CONFIG.points.fastBonus
+      + (p.wrong===0 && p.correct>0 ? CONFIG.points.perfect : 0)
+      + (isWin ? (CONFIG.points.streakBonus[Math.min(5,newStreak)] || 0) : 0);
+    earned[i] = pts;
+    prof.gamesPlayed++;
+    if(isWin) prof.wins++; else if(isDraw) prof.draws++; else prof.losses++;
+    prof.totalDamage += p.damageDealt;
+    prof.totalCorrect += p.correct;
+    prof.totalQuestions += rounds;
+    prof.highestCombo = Math.max(prof.highestCombo, p.bestStreak);
+    prof.points += pts;
+    prof.currentWinStreak = newStreak;
+    prof.bestWinStreak = Math.max(prof.bestWinStreak, newStreak);
+    if(isWin && match.mode==="pass" && pointsBefore[i] < pointsBefore[1-i]) prof.upsetWins++;
+    prof.answerMsTotal += p.answerMsTotal;
+    prof.answeredCount += p.answered;
+    prof.lastPlayedAt = Date.now();
+  });
+  matchHistory.unshift({
+    id:match.id, at:Date.now(), mode:match.mode, diff:match.diff,
+    p1:match.players[0].name, p2:match.players[1].name,
+    winner:winnerIdx===-1 ? null : match.players[winnerIdx].name,
+    hp:[match.players[0].hp, match.players[1].hp],
+    damage:[match.players[0].damageDealt, match.players[1].damageDealt],
+    correct:[match.players[0].correct, match.players[1].correct],
+    rounds:rounds, durationMs:Date.now()-match.startedAt,
+    points:earned, score:challengeScore()
+  });
+  matchHistory = matchHistory.slice(0,60);
+  saveAll();
+  return { earned:earned, rankBefore:rankBefore,
+           rankAfter:rankOf(playerKey(match.players[0].name)) };
+}
+function encodeChallenge(payload){
+  var json = JSON.stringify(payload);
+  return "AB1." + btoa(unescape(encodeURIComponent(json)))
+    .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeChallenge(code){
+  try{
+    code = String(code||"").trim();
+    if(code.indexOf("AB1.")!==0) return null;
+    var b64 = code.slice(4).replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length % 4) b64 += "=";
+    var obj = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    if(!obj || typeof obj.name!=="string" || !Number.isFinite(obj.seed) ||
+       !Number.isFinite(obj.target) || !Array.isArray(obj.ids)) return null;
+    return obj;
+  }catch(e){ return null; }
+}
+async function endMatch(token){
+  match.over = true; match.ended = true;
+  var hp = [match.players[0].hp, match.players[1].hp];
+  var winnerIdx = hp[0]===hp[1] ? -1 : (hp[0]>hp[1] ? 0 : 1);
+  var ko = hp[0]<=0 || hp[1]<=0;
+  if(winnerIdx>=0){
+    setFighterState(winnerIdx,"victory",4000);
+    setFighterState(1-winnerIdx,"defeat",4000);
+    burst(fighters[winnerIdx].baseX, 300, "#ffd60a", 46, 9);
+    burst(fighters[winnerIdx].baseX, 300, "#22d3ee", 30, 7);
+    burst(fighters[winnerIdx].baseX, 300, "#ff2e88", 30, 7);
+  }
+  if(ko){ showOverlay("K.O.", winnerIdx===-1 ? "Double KO!" : match.players[winnerIdx].name + " wins the battle!"); SFX.ko(); }
+  else { showOverlay("FINISH!", winnerIdx===-1 ? "Dead even after 15 questions." : match.players[winnerIdx].name + " wins on HP!"); SFX.win(); }
+  var appliedInfo = applyResults(winnerIdx);
+  await sleep(1900);
+  if(token!==matchToken) return;
+  hideOverlay();
+  renderGameOver(winnerIdx, appliedInfo);
+}
+function renderGameOver(winnerIdx, info){
+  var p = match.players, score = challengeScore();
+  var title = winnerIdx===-1 ? "It's a draw!" :
+    match.mode!=="pass" && winnerIdx===1 ? "Robo-Rival wins this time" :
+    p[winnerIdx].name + " wins!";
+  var html = "<h2>"+esc(title)+"</h2>";
+  html += '<p class="muted">Final HP — '+esc(p[0].name)+': <b>'+p[0].hp+'</b> · '+
+    esc(p[1].name)+': <b>'+p[1].hp+'</b> · '+match.roundsPlayed+' questions</p>';
+  html += '<div class="statgrid">' +
+    '<div class="stat"><b>'+p[0].correct+'/'+match.roundsPlayed+'</b><span>'+esc(p[0].name)+' correct</span></div>' +
+    '<div class="stat"><b>'+p[0].damageDealt+'</b><span>Damage dealt</span></div>' +
+    '<div class="stat"><b>'+p[0].bestStreak+'</b><span>Best streak</span></div></div>';
+  if(info){
+    html += '<p><b style="color:var(--yellow)">+'+info.earned[0]+' leaderboard points</b> for '+esc(p[0].name);
+    if(match.mode==="pass") html += ' · <b style="color:var(--yellow)">+'+info.earned[1]+'</b> for '+esc(p[1].name);
+    html += '<br><span class="muted small">Rank #'+info.rankBefore+' → #'+info.rankAfter+' on this device</span></p>';
+  }
+  if(match.mode==="challenge-join" && match.challenge){
+    var beat = score > match.challenge.target;
+    html += '<div class="notice" style="text-align:left">'+
+      (beat ? "<b>Challenge beaten!</b> " : "<b>So close.</b> ") +
+      "You scored <b>"+score+"</b> vs "+esc(match.challenge.name)+"'s <b>"+match.challenge.target+
+      "</b> (damage dealt + HP remaining).</div>";
+  }
+  var showCode = match.mode==="challenge-create" || match.mode==="bot" || match.mode==="challenge-join";
+  if(showCode){
+    var code = encodeChallenge({ v:1, name:p[0].name, seed:match.seed, target:score,
+      diff:match.diff, ids:match.questions.map(function(q){return q.id;}) });
+    html += '<label class="f" style="text-align:left">Challenge a friend — your score: '+score+' pts</label>' +
+      '<div class="codebox" id="challenge-out">'+esc(code)+'</div>' +
+      '<p class="small muted" style="text-align:left">Send this code to a friend. They paste it in Challenge mode and play the same seeded questions against the bot to try to beat '+score+'. Async challenge, not live online play.</p>' +
+      '<button class="btn cyan" id="btn-copy-code" type="button" style="width:100%">Copy challenge code</button>';
+  }
+  html += '<div class="row" style="margin-top:14px">' +
+    '<button class="btn primary" id="btn-rematch" type="button">Rematch</button>' +
+    '<button class="btn" id="btn-go-board" type="button">Leaderboard</button>' +
+    '<button class="btn ghost" id="btn-go-menu" type="button">Main menu</button></div>';
+  var box = $("gameover");
+  box.innerHTML = html;
+  box.classList.remove("hidden");
+  box.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block:"nearest" });
+  var copyBtn = $("btn-copy-code");
+  if(copyBtn) copyBtn.addEventListener("click", function(){
+    var codeText = $("challenge-out").textContent;
+    function done(){ toast("Challenge code copied. Send it to a friend!"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(codeText).then(done, function(){ toast("Copy failed — long-press the code to copy it."); });
+    } else toast("Long-press the code to copy it.");
+  });
+  $("btn-rematch").addEventListener("click", function(){
+    SFX.click();
+    if(match.mode==="challenge-join"){
+      startMatch({ mode:"challenge-join", seed:match.seed, challenge:match.challenge,
+        questionIds:match.questions.map(function(q){return q.id;}) });
+    } else if(match.mode==="challenge-create"){
+      startMatch({ mode:"challenge-create" });
+    } else startMatch({ mode:match.mode });
+  });
+  $("btn-go-board").addEventListener("click", function(){ quitToMenu(); renderBoard(); showView("view-board"); });
+  $("btn-go-menu").addEventListener("click", function(){ quitToMenu(); });
+}
+function quitToMenu(){
+  matchToken++; currentAsk = null; stopArena(); hideOverlay();
+  renderMenu(); showView("view-menu");
+}
+</script>
+<script>
+/* ================= Leaderboard & groups ================= */
+function renderBoard(){
+  var filter = $("board-filter");
+  var current = filter.value || "all";
+  filter.innerHTML = '<option value="all">Everyone on this device</option>' +
+    groups.map(function(g){
+      return '<option value="'+esc(g.code)+'">Group: '+esc(g.name)+' ('+esc(g.code)+')</option>';
+    }).join("");
+  filter.value = groups.some(function(g){return g.code===current;}) ? current : "all";
+
+  var list = Object.keys(players).map(function(k){ return players[k]; });
+  if(filter.value !== "all"){
+    var grp = groups.filter(function(g){ return g.code===filter.value; })[0];
+    var members = grp ? grp.members : [];
+    list = list.filter(function(p){ return members.indexOf(playerKey(p.name))>=0; });
+  }
+  list = sortedPlayers(list);
+  var titles = computeTitles(), me = playerKey(currentP1Name());
+  var head = "<tr><th>#</th><th>Fighter</th><th>Points</th><th>W–L</th><th>Win %</th><th>Accuracy</th><th>Best combo</th><th>Streak</th></tr>";
+  var rows = list.map(function(p,i){
+    var medal = ["🥇","🥈","🥉"][i] || ("#"+(i+1));
+    var t = (titles[playerKey(p.name)]||[]).map(function(x){
+      return '<span class="title-chip">'+esc(x)+'</span>';
+    }).join(" ");
+    return '<tr'+(playerKey(p.name)===me?' class="me"':'')+'>'+
+      '<td class="rank">'+medal+'</td>'+
+      '<td><b>'+esc(p.name)+'</b>'+(playerKey(p.name)===me?' <span class="pill turn">YOU</span>':'')+
+      (t?'<div class="titles">'+t+'</div>':'')+'</td>'+
+      '<td><b style="color:var(--yellow)">'+p.points+'</b></td>'+
+      '<td>'+p.wins+'–'+p.losses+'</td><td>'+winRateOf(p)+'%</td>'+
+      '<td>'+accuracyOf(p)+'%</td><td>'+p.highestCombo+'</td>'+
+      '<td>'+p.currentWinStreak+' (best '+p.bestWinStreak+')</td></tr>';
+  }).join("");
+  $("board-table").innerHTML = head + (rows ||
+    '<tr><td colspan="8" class="muted">No fighters here yet. Play a match first.</td></tr>');
+  renderGroups();
+}
+function renderGroups(){
+  $("group-list").innerHTML = groups.length ? groups.map(function(g){
+    var names = g.members.map(function(k){
+      return players[k] ? players[k].name : k;
+    }).join(", ") || "no members yet";
+    return '<div class="hist-item"><div style="flex:1;min-width:180px"><b>'+esc(g.name)+'</b> '+
+      '<span class="pill">'+esc(g.code)+'</span><div class="small muted">'+esc(names)+'</div></div>'+
+      '<button class="btn small" data-copy-group="'+esc(g.code)+'" type="button">Copy code</button>'+
+      '<button class="btn small danger" data-del-group="'+esc(g.code)+'" type="button">Delete</button></div>';
+  }).join("") : '<p class="muted small">No groups yet on this device.</p>';
+  document.querySelectorAll("[data-copy-group]").forEach(function(b){
+    b.addEventListener("click", function(){
+      if(navigator.clipboard) navigator.clipboard.writeText(b.dataset.copyGroup);
+      toast("Group code copied: " + b.dataset.copyGroup);
+    });
+  });
+  document.querySelectorAll("[data-del-group]").forEach(function(b){
+    b.addEventListener("click", function(){
+      groups = groups.filter(function(g){ return g.code!==b.dataset.delGroup; });
+      saveAll(); renderBoard(); toast("Group deleted from this device.");
+    });
+  });
+}
+function makeGroupCode(name){
+  var base = name.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8) || "AMEESHA";
+  var code, tries = 0;
+  do { code = base + Math.floor(10 + Math.random()*90); tries++; }
+  while(groups.some(function(g){return g.code===code;}) && tries<40);
+  return code;
+}
+
+/* ================= History ================= */
+function renderHistory(){
+  var modeLabel = { bot:"Vs Bot", pass:"Pass-and-play",
+    "challenge-create":"Challenge run", "challenge-join":"Challenge accepted" };
+  $("history-list").innerHTML = matchHistory.length ? matchHistory.map(function(h){
+    var when = new Date(h.at).toLocaleString([], { dateStyle:"medium", timeStyle:"short" });
+    var result = h.winner ? '<span class="w">'+esc(h.winner)+' won</span>' : '<span class="w">Draw</span>';
+    return '<div class="hist-item"><div style="flex:1;min-width:220px">'+
+      '<b>'+esc(h.p1)+'</b> vs <b>'+esc(h.p2)+'</b> — '+result+
+      '<div class="small muted">'+esc(modeLabel[h.mode]||h.mode)+
+      (h.mode!=="pass" ? " · "+esc(CONFIG.bot[h.diff]?CONFIG.bot[h.diff].label:h.diff) : "")+
+      ' · '+esc(when)+'</div></div>'+
+      '<span class="pill">HP '+h.hp[0]+'–'+h.hp[1]+'</span>'+
+      '<span class="pill">DMG '+h.damage[0]+'–'+h.damage[1]+'</span>'+
+      '<span class="pill">Correct '+h.correct[0]+'–'+h.correct[1]+' / '+h.rounds+'</span>'+
+      '<span class="pill">+'+h.points[0]+' pts</span></div>';
+  }).join("") : '<div class="card"><p class="muted">No matches yet. Your battle history will appear here.</p></div>';
+}
+
+/* ================= Question editor ================= */
+var editingId = null, editorCorrect = 0;
+function setEditorCorrect(i){
+  editorCorrect = i;
+  document.querySelectorAll("#q-correct button").forEach(function(b){
+    b.setAttribute("aria-pressed", Number(b.dataset.i)===i ? "true":"false");
+  });
+}
+function resetEditorForm(){
+  editingId = null;
+  $("editor-form-title").textContent = "Add a real Ameesha question";
+  $("btn-save-q").textContent = "Save question";
+  $("btn-cancel-edit").classList.add("hidden");
+  $("q-text").value = "";
+  [0,1,2,3].forEach(function(i){ $("q-opt-"+i).value = ""; });
+  $("q-cat").value = "Favorites"; $("q-diff").value = "easy";
+  setEditorCorrect(0);
+  $("editor-error").textContent = "";
+}
+function renderEditor(){
+  $("q-count").textContent = customQs.length;
+  $("q-list").innerHTML = customQs.length ? customQs.map(function(q){
+    return '<div class="q-item"><div class="row" style="align-items:flex-start">'+
+      '<div style="flex:2;min-width:220px"><b>'+esc(q.question)+'</b>'+
+      '<div style="margin-top:6px"><span class="pill">'+esc(q.category)+'</span> '+
+      '<span class="pill">'+esc(q.difficulty)+'</span></div>'+
+      '<div class="opts">'+q.options.map(function(o,i){
+        return (i===q.correctAnswer ? "<b>"+esc(o)+" ✓</b>" : esc(o));
+      }).join(" · ")+'</div></div>'+
+      '<div style="flex:0 0 auto" class="row">'+
+      '<button class="btn small" data-edit-q="'+esc(q.id)+'" type="button">Edit</button>'+
+      '<button class="btn small danger" data-del-q="'+esc(q.id)+'" type="button">Delete</button>'+
+      '</div></div></div>';
+  }).join("") : '<p class="muted small">No real Ameesha questions yet — matches are using the labelled demo placeholders. Add your first one above.</p>';
+  document.querySelectorAll("[data-edit-q]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var q = customQs.filter(function(x){ return x.id===b.dataset.editQ; })[0];
+      if(!q) return;
+      editingId = q.id;
+      $("editor-form-title").textContent = "Edit question";
+      $("btn-save-q").textContent = "Save changes";
+      $("btn-cancel-edit").classList.remove("hidden");
+      $("q-text").value = q.question;
+      q.options.forEach(function(o,i){ $("q-opt-"+i).value = o; });
+      $("q-cat").value = q.category; $("q-diff").value = q.difficulty;
+      setEditorCorrect(q.correctAnswer);
+      window.scrollTo(0,0);
+    });
+  });
+  document.querySelectorAll("[data-del-q]").forEach(function(b){
+    b.addEventListener("click", function(){
+      customQs = customQs.filter(function(x){ return x.id!==b.dataset.delQ; });
+      if(editingId===b.dataset.delQ) resetEditorForm();
+      saveAll(); renderEditor(); renderMenu();
+      toast("Question deleted.");
+    });
+  });
+}
+function saveQuestionFromForm(){
+  var question = $("q-text").value.trim();
+  var options = [0,1,2,3].map(function(i){ return $("q-opt-"+i).value.trim(); });
+  var err = "";
+  if(question.length < 8) err = "Write a fuller question (at least 8 characters).";
+  else if(options.some(function(o){ return !o; })) err = "Fill in all four options.";
+  else if(new Set(options.map(function(o){return o.toLowerCase();})).size < 4)
+    err = "Options must all be different.";
+  else if(customQs.some(function(q){
+      return q.id!==editingId && q.question.trim().toLowerCase()===question.toLowerCase();
+    })) err = "That question already exists in your set.";
+  $("editor-error").textContent = err;
+  if(err) return;
+  var entry = { id: editingId || ("q"+Date.now().toString(36)+Math.floor(Math.random()*999)),
+    question:question, options:options, correctAnswer:editorCorrect,
+    category:$("q-cat").value, difficulty:$("q-diff").value, demo:false };
+  if(editingId){
+    customQs = customQs.map(function(q){ return q.id===editingId ? entry : q; });
+    toast("Question updated.");
+  } else { customQs.push(entry); toast("Question saved — it will appear in matches."); }
+  saveAll(); resetEditorForm(); renderEditor(); renderMenu(); SFX.correct();
+}
+function importQuestions(text){
+  var data;
+  try{ data = JSON.parse(text); }catch(e){ toast("That is not valid JSON."); return; }
+  if(!Array.isArray(data)){ toast("Import expects a JSON array of questions."); return; }
+  var added = 0, skipped = 0;
+  data.forEach(function(raw){
+    var q = { id:"q"+Date.now().toString(36)+Math.floor(Math.random()*99999)+added,
+      question:raw && raw.question, options:raw && raw.options,
+      correctAnswer:raw && raw.correctAnswer,
+      category:(raw && CATEGORIES.indexOf(raw.category)>=0) ? raw.category : "Personal",
+      difficulty:(raw && ["easy","medium","hard"].indexOf(raw.difficulty)>=0) ? raw.difficulty : "medium",
+      demo:false };
+    if(!validQuestion(q) || q.question.trim().length<8){ skipped++; return; }
+    if(customQs.some(function(x){
+      return x.question.trim().toLowerCase()===q.question.trim().toLowerCase();
+    })){ skipped++; return; }
+    customQs.push(q); added++;
+  });
+  saveAll(); renderEditor(); renderMenu();
+  toast("Imported "+added+" question(s)"+(skipped?", skipped "+skipped+" invalid/duplicate":"")+".");
+}
+
+/* ================= Wiring ================= */
+function init(){
+  $("marquee-text").textContent =
+    (CATEGORIES.join(" ✦ ") + " ✦ ").repeat(4);
+  $("q-cat").innerHTML = CATEGORIES.map(function(c){
+    return '<option value="'+esc(c)+'">'+esc(c)+'</option>';
+  }).join("");
+  if(settings.names){
+    if(settings.names.p1) $("name-p1").value = settings.names.p1;
+    if(settings.names.p2) $("name-p2").value = settings.names.p2;
+  }
+  if(settings.mode) ui.mode = settings.mode;
+  if(settings.diff && CONFIG.bot[settings.diff]) ui.diff = settings.diff;
+  if(settings.qset) $("qset").value = settings.qset;
+  syncSoundButtons();
+  renderMenu(); resetEditorForm(); renderEditor();
+
+  document.querySelectorAll("#mode-seg button").forEach(function(b){
+    b.addEventListener("click", function(){ ui.mode = b.dataset.mode; SFX.click(); syncModeUI(); });
+  });
+  document.querySelectorAll("#diff-seg button").forEach(function(b){
+    b.addEventListener("click", function(){ ui.diff = b.dataset.diff; SFX.click(); syncModeUI(); });
+  });
+  $("name-p1").addEventListener("input", renderMenu);
+  $("btn-fight").addEventListener("click", function(){ ac(); SFX.fight(); startMatch(); });
+  $("btn-join-challenge").addEventListener("click", function(){
+    var payload = decodeChallenge($("challenge-code").value);
+    if(!payload){ toast("That challenge code doesn't look right. Paste the full AB1.… code."); return; }
+    if(payload.diff && CONFIG.bot[payload.diff]) ui.diff = payload.diff;
+    ac(); SFX.fight();
+    startMatch({ mode:"challenge-join", seed:payload.seed, questionIds:payload.ids,
+      challenge:{ name:payload.name, target:payload.target } });
+  });
+  $("btn-quit").addEventListener("click", quitToMenu);
+  $("btn-sound").addEventListener("click", toggleSound);
+  $("btn-sound-game").addEventListener("click", toggleSound);
+  $("btn-board").addEventListener("click", function(){ renderBoard(); showView("view-board"); });
+  $("btn-history").addEventListener("click", function(){ renderHistory(); showView("view-history"); });
+  $("btn-editor").addEventListener("click", function(){ renderEditor(); showView("view-editor"); });
+  document.querySelectorAll("[data-back]").forEach(function(b){
+    b.addEventListener("click", function(){ renderMenu(); showView("view-menu"); });
+  });
+  $("board-filter").addEventListener("change", renderBoard);
+  $("btn-create-group").addEventListener("click", function(){
+    var name = $("group-name").value.trim();
+    if(name.length < 2){ toast("Give your group a name first."); return; }
+    var me = currentP1Name(); getPlayer(me);
+    var g = { code:makeGroupCode(name), name:name, members:[playerKey(me)] };
+    groups.push(g); saveAll(); $("group-name").value = "";
+    renderBoard();
+    toast("Group created! Share code " + g.code + " with friends.");
+  });
+  $("btn-join-group").addEventListener("click", function(){
+    var code = $("group-code").value.trim().toUpperCase();
+    if(!code){ toast("Enter a group code."); return; }
+    var me = currentP1Name(); getPlayer(me);
+    var g = groups.filter(function(x){ return x.code===code; })[0];
+    if(!g){
+      g = { code:code, name:code, members:[] };
+      groups.push(g);
+      toast("Group " + code + " added on this device. Friends on other devices keep their own local copy.");
+    } else toast("Joined " + g.name + "!");
+    if(g.members.indexOf(playerKey(me))<0) g.members.push(playerKey(me));
+    saveAll(); $("group-code").value = ""; renderBoard();
+  });
+  document.querySelectorAll("#q-correct button").forEach(function(b){
+    b.addEventListener("click", function(){ setEditorCorrect(Number(b.dataset.i)); });
+  });
+  $("btn-save-q").addEventListener("click", saveQuestionFromForm);
+  $("btn-cancel-edit").addEventListener("click", resetEditorForm);
+  $("btn-export-q").addEventListener("click", function(){
+    if(!customQs.length){ toast("No questions to export yet."); return; }
+    var blob = new Blob([JSON.stringify(customQs, null, 2)], { type:"application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ameesha-battle-questions.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast("Exported " + customQs.length + " question(s).");
+  });
+  $("btn-import-q").addEventListener("click", function(){ $("import-file").click(); });
+  $("import-file").addEventListener("change", function(ev){
+    var file = ev.target.files && ev.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){ importQuestions(String(reader.result||"")); };
+    reader.readAsText(file);
+    ev.target.value = "";
+  });
+  $("btn-import-text").addEventListener("click", function(){
+    var text = $("import-text").value.trim();
+    if(!text){ toast("Paste exported JSON first."); return; }
+    importQuestions(text); $("import-text").value = "";
+  });
+  document.addEventListener("keydown", function(ev){
+    if(!currentAsk) return;
+    var n = ["1","2","3","4"].indexOf(ev.key);
+    if(n >= 0){ ev.preventDefault(); currentAsk.pick(n); }
+  });
+}
+init();
+</script>
+</body>
+</html>
